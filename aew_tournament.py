@@ -290,14 +290,14 @@ with c2:
 
 # CENTER
 with c3:
-    st.markdown("<h3 style='text-align: center; color: gold;'>FINALS</h3>", unsafe_allow_html=True)
+    st.markdown("<h3 style='text-align: center; color: #E0B700; white-space: nowrap;'>FINALS</h3>", unsafe_allow_html=True)
     st.write("\n\n\n")
     render_btn(c3, "Finalist 1", "finals", 0, st.session_state.finals, st.session_state.scores_sf)
     st.markdown("<h4 style='text-align: center; color: gray;'>VS</h4>", unsafe_allow_html=True)
     render_btn(c3, "Finalist 2", "finals", 1, st.session_state.finals, st.session_state.scores_sf)
 
     st.write("\n\n")
-    st.markdown("<h4 style='text-align: center;'>👑 CHAMPION 👑</h4>", unsafe_allow_html=True)
+    st.markdown("<div style='text-align: center; font-size: 1.25rem;'>👑</div><h4 style='text-align: center; white-space: nowrap; margin-top: 0;'>CHAMPION</h4>", unsafe_allow_html=True)
     if st.session_state.champion:
         st.button(f"{st.session_state.champion} (⭐ {st.session_state.score_finals:.1f})", key="champ_btn", type="primary", use_container_width=True)
     else:
