@@ -2,80 +2,99 @@ import streamlit as st
 import random
 from streamlit_local_storage import LocalStorage
 
-st.set_page_config(page_title="AEW 16-Man Tournament GM", page_icon="🏆", layout="wide")
+st.set_page_config(
+    page_title="AEW 16-Man Tournament GM",
+    page_icon="🏆",
+    layout="wide",
+    initial_sidebar_state="collapsed"
+)
+
+# 2. Premium AEW CSS Theme
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap');
+
+.stApp {
+    background-color: #0D0D0D;
+    color: #FFFFFF;
+}
+
+h1, h2, h3, h4 {
+    font-family: 'Montserrat', sans-serif !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.5px;
+}
+
+.stButton > button {
+    font-family: 'Montserrat', sans-serif !important;
+    font-weight: 800 !important;
+    border-radius: 6px !important;
+    transition: all 0.15s ease-in-out !important;
+}
+
+.stButton > button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(224, 183, 0, 0.25) !important;
+}
+</style>
+""", unsafe_allow_html=True)
 
 # Initialize Local Storage
 localS = LocalStorage()
-
-# Retrieve the saved Personal Best (if it exists)
 personal_best = localS.getItem("aew_tourney_pb")
 
-# --- DECEMBER 2026 MALE AEW ROSTER ---
-MENS_ROSTER = [
-    "Will Ospreay", "MJF", "Swerve Strickland", "Hangman Adam Page", "Kazuchika Okada", "Samoa Joe",
-    "Darby Allin", "Eddie Kingston", "Jack Perry", "Orange Cassidy", "Mark Briscoe",
-    "Daniel Garcia", "Konosuke Takeshita", "Ricochet", "Roderick Strong", "Claudio Castagnoli",
-    "Kenny Omega", "Jon Moxley", "Kevin Knight", "Kyle Fletcher", "Shelton Benjamin", "Bobby Lashley",
-    "Hologram", "Christian Cage", "Cope", "Buddy Matthews", "Brody King", "Sammy Guevara",
-    "Katsuyori Shibata", "Jay White", "Juice Robinson", "Ace Austin", "David Finlay", "Clark Connors",
-    "Hook", "The Beast Mortos", "Rush", "Dralistico", "Wardlow", "Chris Jericho",
-    "Lio Rush", "Kyle O'Reilly", "Andrade El Idolo", "Brian Cage", "Lance Archer", "Wheeler Yuta",
-    "Trent Beretta", "Action Andretti", "Komander", "Scorpio Sky", "Bandido", "Mike Bailey",
-    "Lee Johnson", "Mark Davis", "Josh Alexander", "Jake Doyle", "El Clon", "Ilja Dragunov",
-    "Anthony Bowens", "Dustin Rhodes", "Bryan Danielson", "Kota Ibushi", "Austin Creed", "Kofi"
-]
-
-BOOKING_FREQUENCY = {
-    "Jon Moxley": 4, "Roderick Strong": 4, "Konosuke Takeshita": 4, "Daniel Garcia": 4, "Kyle Fletcher": 4,
-    "Bandido": 4, "Mike Bailey": 4, "Claudio Castagnoli": 4, "Kevin Knight": 4, "Mark Briscoe": 4,
-    "Ricochet": 3, "Kyle O'Reilly": 3, "Brody King": 3, "Wheeler Yuta": 3, "Samoa Joe": 3,
-    "Kazuchika Okada": 3, "Hangman Adam Page": 3, "Katsuyori Shibata": 3, "Orange Cassidy": 3,
-    "Andrade El Idolo": 3, "Ace Austin": 3, "David Finlay": 3, "Clark Connors": 3, "Mark Davis": 3,
-    "Swerve Strickland": 2, "Will Ospreay": 2, "The Beast Mortos": 2, "Lance Archer": 2,
-    "Bobby Lashley": 2, "Shelton Benjamin": 2, "Hook": 2, "Hologram": 2, "Rush": 2, "Dralistico": 2,
-    "Josh Alexander": 2, "Jake Doyle": 2, "El Clon": 2, "Ilja Dragunov": 2, "Austin Creed": 2, "Kofi": 2,
-    "MJF": 1, "Kenny Omega": 1, "Eddie Kingston": 1, "Darby Allin": 1, "Chris Jericho": 1,
-    "Jay White": 1, "Christian Cage": 1, "Cope": 1, "Juice Robinson": 1, "Komander": 1, "Lio Rush": 1,
-    "Brian Cage": 1, "Sammy Guevara": 1, "Trent Beretta": 1, "Action Andretti": 1, "Scorpio Sky": 1,
-    "Buddy Matthews": 1, "Wardlow": 1, "Lee Johnson": 1, "Anthony Bowens": 1, "Dustin Rhodes": 1,
-    "Bryan Danielson": 1, "Kota Ibushi": 1
+# 3. EXPANDED & BALANCED SINGLES POOL DATABASE (DECEMBER 2026)
+TOP_TIER_SINGLES = {
+    "Will Ospreay": 97.5, "MJF": 97.0, "Kenny Omega": 97.0, "Jon Moxley": 96.0,
+    "Kazuchika Okada": 96.0, "Swerve Strickland": 95.0, "Bryan Danielson": 95.0,
+    "Zack Sabre Jr.": 94.0, "Shingo Takagi": 93.0, "Cope": 93.0,
+    "Hangman Adam Page": 91.2, "Jay White": 90.5, "Christian Cage": 90.0, "Mistico": 90.0
 }
 
-# --- STAR POWER SCORING DATABASE (Out of 100) ---
-STAR_POWER_DB = {
-    "Will Ospreay": 98, "MJF": 97, "Kenny Omega": 97, "Jon Moxley": 96, "Kazuchika Okada": 96,
-    "Swerve Strickland": 95, "Bryan Danielson": 95, "Christian Cage": 92, "Cope": 93,
-    "Hangman Adam Page": 90, "Jay White": 90, "Darby Allin": 89, "Samoa Joe": 88, "Bobby Lashley": 88,
-    "Chris Jericho": 87, "Orange Cassidy": 87, "Claudio Castagnoli": 86, "Kota Ibushi": 86,
-    "Eddie Kingston": 85, "Konosuke Takeshita": 85, "Andrade El Idolo": 85, "Ilja Dragunov": 85,
-    "Ricochet": 84, "Katsuyori Shibata": 84, "Bandido": 84, "Kyle Fletcher": 84, "Mark Briscoe": 83,
-    "Kevin Knight": 83, "David Finlay": 83, "Jack Perry": 82, "Buddy Matthews": 82, "Rush": 82,
-    "Mike Bailey": 82, "Josh Alexander": 82, "Shelton Benjamin": 81, "Brody King": 81, "Hook": 81,
-    "Ace Austin": 81, "Kofi": 81, "Roderick Strong": 80, "Juice Robinson": 80, "Wardlow": 80,
-    "Kyle O'Reilly": 80, "Dralistico": 80, "Clark Connors": 80, "Mark Davis": 80, "Dustin Rhodes": 80,
-    "Austin Creed": 80, "Sammy Guevara": 79, "Brian Cage": 79, "El Clon": 79, "Daniel Garcia": 78,
-    "Wheeler Yuta": 78, "Lio Rush": 78, "Jake Doyle": 78, "Anthony Bowens": 78, "The Beast Mortos": 77,
-    "Lance Archer": 77, "Trent Beretta": 76, "Hologram": 76, "Scorpio Sky": 75, "Lee Johnson": 75,
-    "Komander": 74, "Action Andretti": 71
+UPPER_MIDCARD_SINGLES = {
+    "Darby Allin": 89.0, "Claudio Castagnoli": 88.7, "Samoa Joe": 88.0, "Bobby Lashley": 88.0,
+    "Ricochet": 87.8, "Chris Jericho": 87.0, "Orange Cassidy": 86.5, "Kyle Fletcher": 86.4,
+    "Kota Ibushi": 86.0, "Bandido": 85.8, "Eddie Kingston": 85.5, "Konosuke Takeshita": 85.5,
+    "Andrade El Idolo": 85.0, "Katsuyori Shibata": 85.0, "Ilja Dragunov": 85.0,
+    "Gabe Kidd": 84.5, "Mark Briscoe": 83.8, "David Finlay": 83.8, "Kevin Knight": 83.0,
+    "Jack Perry": 82.5, "Buddy Matthews": 82.5, "Mike Bailey": 82.0, "Josh Alexander": 82.0,
+    "Rush": 82.0
 }
 
-# --- LOGIC ENGINE ---
-def draw_wrestler():
-    avail = [w for w in MENS_ROSTER if w not in st.session_state.used_talent]
-    if avail:
-        weights = [BOOKING_FREQUENCY.get(w, 2) for w in avail]
-        drawn = random.choices(avail, weights=weights, k=1)[0]
-        st.session_state.current_draw = drawn
-        st.session_state.used_talent.append(drawn)
+MIDCARD_SINGLES = {
+    "Juice Robinson": 82.5, "Roderick Strong": 82.3, "Wheeler Yuta": 82.3, "Trey Miguel": 82.0,
+    "Ace Austin": 81.8, "Kofi": 81.0, "Zachary Wentz": 81.2, "Shelton Benjamin": 81.0,
+    "Brody King": 81.0, "Clark Connors": 81.0, "Hook": 81.0, "Wardlow": 80.0,
+    "Kyle O'Reilly": 80.0, "Dralistico": 80.0, "Mark Davis": 80.0, "Dustin Rhodes": 80.0,
+    "Austin Creed": 80.0, "Hologram": 80.0, "Myron Reed": 79.5, "Sammy Guevara": 79.0,
+    "Brian Cage": 79.0, "El Clon": 79.0, "Daniel Garcia": 78.0, "Lio Rush": 78.0,
+    "Jake Doyle": 78.0, "Anthony Bowens": 78.0, "The Beast Mortos": 77.0, "Lance Archer": 77.0,
+    "Trent Beretta": 76.0, "Scorpio Sky": 75.0, "Lee Johnson": 75.0, "Komander": 74.0,
+    "Action Andretti": 71.0
+}
+
+# Merge complete database for match score lookups
+RATINGS = {**TOP_TIER_SINGLES, **UPPER_MIDCARD_SINGLES, **MIDCARD_SINGLES}
+
+def get_shuffled_roster():
+    # Randomly select a balanced mix for each tournament:
+    # 4 Top Stars + 8 Upper Midcarders + 4 Midcarders = 16 Total
+    top_picks = random.sample(list(TOP_TIER_SINGLES.keys()), 4)
+    upper_picks = random.sample(list(UPPER_MIDCARD_SINGLES.keys()), 8)
+    mid_picks = random.sample(list(MIDCARD_SINGLES.keys()), 4)
+
+    full_pool = top_picks + upper_picks + mid_picks
+    random.shuffle(full_pool)
+    return full_pool
 
 def calc_match_score(p1, p2):
-    s1 = STAR_POWER_DB.get(p1, 75)
-    s2 = STAR_POWER_DB.get(p2, 75)
-    base = (s1 + s2) / 2
+    s1 = RATINGS.get(p1, 75.0)
+    s2 = RATINGS.get(p2, 75.0)
+    base = (s1 + s2) / 2.0
     var = random.uniform(-2.0, 4.0)
     return min(100.0, max(0.0, base + var))
 
-# --- STATE INITIALIZATION ---
+# Initialize Session State
 if "tourney_init" not in st.session_state:
     st.session_state.r16 = [None] * 16
     st.session_state.qf = [None] * 8
@@ -88,11 +107,19 @@ if "tourney_init" not in st.session_state:
     st.session_state.scores_sf = [0.0] * 2
     st.session_state.score_finals = 0.0
 
-    st.session_state.used_talent = []
-    st.session_state.current_draw = None
+    st.session_state.draft_pool = get_shuffled_roster()
+    st.session_state.draft_index = 0
+    st.session_state.current_draw = st.session_state.draft_pool[0]
     st.session_state.draft_complete = False
     st.session_state.tourney_init = True
-    draw_wrestler()
+
+def draw_next_wrestler():
+    st.session_state.draft_index += 1
+    if st.session_state.draft_index < len(st.session_state.draft_pool):
+        st.session_state.current_draw = st.session_state.draft_pool[st.session_state.draft_index]
+    else:
+        st.session_state.current_draw = None
+        st.session_state.draft_complete = True
 
 def reset_tournament():
     st.session_state.r16 = [None] * 16
@@ -106,10 +133,10 @@ def reset_tournament():
     st.session_state.scores_sf = [0.0] * 2
     st.session_state.score_finals = 0.0
 
-    st.session_state.used_talent = []
-    st.session_state.current_draw = None
+    st.session_state.draft_pool = get_shuffled_roster()
+    st.session_state.draft_index = 0
+    st.session_state.current_draw = st.session_state.draft_pool[0]
     st.session_state.draft_complete = False
-    draw_wrestler()
 
 def cascade_reset(stage, slot_idx):
     if stage == "qf":
@@ -141,12 +168,11 @@ def handle_click(stage, idx):
         if stage == "r16" and st.session_state.current_draw:
             if st.session_state.r16[idx] is None:
                 st.session_state.r16[idx] = st.session_state.current_draw
-                st.session_state.current_draw = None
-
                 if None not in st.session_state.r16:
+                    st.session_state.current_draw = None
                     st.session_state.draft_complete = True
                 else:
-                    draw_wrestler()
+                    draw_next_wrestler()
         return
 
     if stage == "r16":
@@ -200,7 +226,6 @@ def handle_click(stage, idx):
                 st.session_state.champion = clicked
                 st.session_state.score_finals = calc_match_score(p1, p2)
 
-# --- UI RENDERING ---
 st.title("AEW 16-Man Tournament GM")
 
 with st.sidebar:
@@ -240,7 +265,6 @@ with ctrl2:
 
 st.markdown("---")
 
-# --- 7-COLUMN BRACKET LAYOUT ---
 c0, c1, c2, c3, c4, c5, c6 = st.columns(7)
 
 def render_btn(col, label, stage, idx, state_list, score_list=None):
@@ -266,7 +290,6 @@ def render_btn(col, label, stage, idx, state_list, score_list=None):
             handle_click(stage, idx)
             st.rerun()
 
-# LEFT SIDE
 with c0:
     st.markdown("**Round of 16**")
     for i in range(8):
@@ -288,22 +311,20 @@ with c2:
         render_btn(c2, "SF Slot", "sf", i, st.session_state.sf, st.session_state.scores_qf)
         if i == 0: st.write("\n\n\n\n\n\n")
 
-# CENTER
 with c3:
-    st.markdown("<h3 style='text-align: center; color: #E0B700; white-space: nowrap;'>FINALS</h3>", unsafe_allow_html=True)
+    st.markdown("<h3 style='text-align: center; color: gold;'>FINALS</h3>", unsafe_allow_html=True)
     st.write("\n\n\n")
     render_btn(c3, "Finalist 1", "finals", 0, st.session_state.finals, st.session_state.scores_sf)
     st.markdown("<h4 style='text-align: center; color: gray;'>VS</h4>", unsafe_allow_html=True)
     render_btn(c3, "Finalist 2", "finals", 1, st.session_state.finals, st.session_state.scores_sf)
 
     st.write("\n\n")
-    st.markdown("<div style='text-align: center; font-size: 1.25rem;'>👑</div><h4 style='text-align: center; white-space: nowrap; margin-top: 0;'>CHAMPION</h4>", unsafe_allow_html=True)
+    st.markdown("<h4 style='text-align: center;'>👑 CHAMPION 👑</h4>", unsafe_allow_html=True)
     if st.session_state.champion:
         st.button(f"{st.session_state.champion} (⭐ {st.session_state.score_finals:.1f})", key="champ_btn", type="primary", use_container_width=True)
     else:
         st.button("???", key="champ_btn_empty", disabled=True, use_container_width=True)
 
-# RIGHT SIDE
 with c4:
     st.markdown("**Semifinals**")
     st.write("\n\n")
