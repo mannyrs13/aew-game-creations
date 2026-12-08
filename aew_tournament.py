@@ -1,7 +1,7 @@
 import streamlit as st
 import random
-from streamlit_local_storage import LocalStorage
 
+# 1. Page Configuration
 st.set_page_config(
     page_title="AEW 16-Man Tournament GM",
     page_icon="🏆",
@@ -14,36 +14,137 @@ st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap');
 
+html, body, [data-testid="stAppViewContainer"], .stApp {
+    overflow-y: auto !important;
+    height: auto !important;
+}
+
+/* Page Spacing */
+.block-container {
+    padding-top: 3rem !important;
+    padding-bottom: 2rem !important;
+    max-width: 99% !important;
+}
+
+/* Main App Background */
 .stApp {
-    background-color: #0D0D0D;
-    color: #FFFFFF;
+    background: radial-gradient(circle at center, #161c28 0%, #090c12 100%) !important;
 }
 
-h1, h2, h3, h4 {
-    font-family: 'Montserrat', sans-serif !important;
+/* SOLID WHITE SIDEBAR OVERRIDE */
+[data-testid="stSidebar"], section[data-testid="stSidebar"] {
+    background-color: #ffffff !important;
+    border-right: 1px solid #e2e8f0 !important;
+}
+[data-testid="stSidebar"] * {
+    color: #000000 !important;
+}
+
+/* Main Big AEW Gold Header */
+.aew-main-title {
+    text-align: center;
+    font-size: 2.6rem;
+    font-weight: 900;
+    color: #ffd700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-top: 10px !important;
+    margin-bottom: 0.8rem;
+    font-family: 'Impact', 'Montserrat', sans-serif, Arial;
+    text-shadow: 0 0 16px rgba(255, 215, 0, 0.5), 0 0 30px rgba(255, 215, 0, 0.2);
+}
+
+/* Column Round Headers */
+.round-header {
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 900;
+    color: #ffd700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: 'Impact', 'Montserrat', sans-serif;
+    padding: 4px 0;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #2b384e;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+}
+
+.finals-header {
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: #ffd700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-family: 'Impact', 'Montserrat', sans-serif;
+    padding: 4px 0;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #ffd700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+}
+
+/* ACTIVE / EMPTY SLOT BUTTONS ("Place Here") */
+div.stButton > button {
+    width: 100% !important;
+    background: linear-gradient(135deg, #ffd700 0%, #d4af37 100%) !important;
+    color: #000000 !important;
+    border: 2px solid #ffe566 !important;
+    border-radius: 5px !important;
+    padding: 0.38rem 0.1rem !important;
     font-weight: 900 !important;
-    letter-spacing: -0.5px;
-}
-
-.stButton > button {
+    font-size: 0.78rem !important;
     font-family: 'Montserrat', sans-serif !important;
-    font-weight: 800 !important;
-    border-radius: 6px !important;
+    letter-spacing: -0.01em !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    margin: 2px 0 !important;
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.35) !important;
     transition: all 0.15s ease-in-out !important;
 }
 
-.stButton > button:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(224, 183, 0, 0.25) !important;
+div.stButton > button:hover {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    color: #ffffff !important;
+    border-color: #f87171 !important;
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.6) !important;
+    transform: scale(1.02);
 }
+
+/* FILLED / PLACED WRESTLER CARDS */
+div.stButton > button:disabled {
+    background: linear-gradient(180deg, #1a2233 0%, #0d121d 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid #2b384e !important;
+    border-left: 4px solid #00ff66 !important;
+    border-radius: 5px !important;
+    opacity: 0.95 !important;
+    font-weight: 800 !important;
+    font-size: 0.78rem !important;
+    letter-spacing: -0.01em !important;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* CHAMPION HIGHLIGHT CARD */
+.champ-container div.stButton > button:disabled {
+    background: radial-gradient(circle, #2a220a 0%, #0d1117 100%) !important;
+    border: 2px solid #ffd700 !important;
+    color: #ffd700 !important;
+    font-size: 0.88rem !important;
+    font-family: 'Impact', 'Montserrat', sans-serif !important;
+    letter-spacing: 0.02em !important;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.4) !important;
+}
+
+.qf-spacer { height: 25px; }
+.qf-gap { height: 62px; }
+.sf-spacer { height: 85px; }
+.sf-gap { height: 140px; }
+.finals-spacer { height: 50px; }
 </style>
 """, unsafe_allow_html=True)
 
-# Initialize Local Storage
-localS = LocalStorage()
-personal_best = localS.getItem("aew_tourney_pb")
-
-# 3. EXPANDED & BALANCED SINGLES POOL DATABASE (DECEMBER 2026)
+# 3. EXPANDED & BALANCED SINGLES POOL DATABASE
 TOP_TIER_SINGLES = {
     "Will Ospreay": 97.5, "MJF": 97.0, "Kenny Omega": 97.0, "Jon Moxley": 96.0,
     "Kazuchika Okada": 96.0, "Swerve Strickland": 95.0, "Bryan Danielson": 95.0,
@@ -87,261 +188,207 @@ def get_shuffled_roster():
     random.shuffle(full_pool)
     return full_pool
 
-def calc_match_score(p1, p2):
-    s1 = RATINGS.get(p1, 75.0)
-    s2 = RATINGS.get(p2, 75.0)
-    base = (s1 + s2) / 2.0
-    var = random.uniform(-2.0, 4.0)
-    return min(100.0, max(0.0, base + var))
-
 # Initialize Session State
-if "tourney_init" not in st.session_state:
-    st.session_state.r16 = [None] * 16
-    st.session_state.qf = [None] * 8
-    st.session_state.sf = [None] * 4
-    st.session_state.finals = [None] * 2
-    st.session_state.champion = None
+if "slots" not in st.session_state:
+    st.session_state.slots = {}
+if "scores" not in st.session_state:
+    st.session_state.scores = {}
+if "pb_score" not in st.session_state:
+    st.session_state.pb_score = 87.8
+if "roster" not in st.session_state:
+    st.session_state.roster = get_shuffled_roster()
 
-    st.session_state.scores_r16 = [0.0] * 8
-    st.session_state.scores_qf = [0.0] * 4
-    st.session_state.scores_sf = [0.0] * 2
-    st.session_state.score_finals = 0.0
+drafted_count = sum(1 for k in st.session_state.slots.keys() if k.startswith("r16_"))
+draft_complete = (drafted_count >= 16)
+current_wrestler = st.session_state.roster[drafted_count] if not draft_complete else None
 
-    st.session_state.draft_pool = get_shuffled_roster()
-    st.session_state.draft_index = 0
-    st.session_state.current_draw = st.session_state.draft_pool[0]
-    st.session_state.draft_complete = False
-    st.session_state.tourney_init = True
+def calc_match_score(p1, p2, round_mult=1.0):
+    if p1 in RATINGS and p2 in RATINGS:
+        base = (RATINGS[p1] + RATINGS[p2]) / 2.0
+        penalty = abs(RATINGS[p1] - RATINGS[p2]) * 0.25
+        return round(min((base - penalty) * round_mult, 100.0), 1)
+    return 84.0
 
-def draw_next_wrestler():
-    st.session_state.draft_index += 1
-    if st.session_state.draft_index < len(st.session_state.draft_pool):
-        st.session_state.current_draw = st.session_state.draft_pool[st.session_state.draft_index]
-    else:
-        st.session_state.current_draw = None
-        st.session_state.draft_complete = True
+all_scores = list(st.session_state.scores.values())
+if all_scores:
+    current_avg = round(sum(all_scores) / len(all_scores), 1)
+    if current_avg > st.session_state.pb_score:
+        st.session_state.pb_score = current_avg
+else:
+    current_avg = "--"
 
-def reset_tournament():
-    st.session_state.r16 = [None] * 16
-    st.session_state.qf = [None] * 8
-    st.session_state.sf = [None] * 4
-    st.session_state.finals = [None] * 2
-    st.session_state.champion = None
+# --- TOP HEADER SECTION ---
+st.markdown('<div class="aew-main-title">AEW TOURNAMENT GM</div>', unsafe_allow_html=True)
 
-    st.session_state.scores_r16 = [0.0] * 8
-    st.session_state.scores_qf = [0.0] * 4
-    st.session_state.scores_sf = [0.0] * 2
-    st.session_state.score_finals = 0.0
-
-    st.session_state.draft_pool = get_shuffled_roster()
-    st.session_state.draft_index = 0
-    st.session_state.current_draw = st.session_state.draft_pool[0]
-    st.session_state.draft_complete = False
-
-def cascade_reset(stage, slot_idx):
-    if stage == "qf":
-        removed = st.session_state.qf[slot_idx]
-        st.session_state.qf[slot_idx] = None
-        st.session_state.scores_r16[slot_idx] = 0.0
-        if removed:
-            sf_idx = slot_idx // 2
-            if st.session_state.sf[sf_idx] == removed:
-                cascade_reset("sf", sf_idx)
-    elif stage == "sf":
-        removed = st.session_state.sf[slot_idx]
-        st.session_state.sf[slot_idx] = None
-        st.session_state.scores_qf[slot_idx] = 0.0
-        if removed:
-            final_idx = slot_idx // 2
-            if st.session_state.finals[final_idx] == removed:
-                cascade_reset("finals", final_idx)
-    elif stage == "finals":
-        removed = st.session_state.finals[slot_idx]
-        st.session_state.finals[slot_idx] = None
-        st.session_state.scores_sf[slot_idx] = 0.0
-        if removed and st.session_state.champion == removed:
-            st.session_state.champion = None
-            st.session_state.score_finals = 0.0
-
-def handle_click(stage, idx):
-    if not st.session_state.draft_complete:
-        if stage == "r16" and st.session_state.current_draw:
-            if st.session_state.r16[idx] is None:
-                st.session_state.r16[idx] = st.session_state.current_draw
-                if None not in st.session_state.r16:
-                    st.session_state.current_draw = None
-                    st.session_state.draft_complete = True
-                else:
-                    draw_next_wrestler()
-        return
-
-    if stage == "r16":
-        match_idx = idx // 2
-        p1 = st.session_state.r16[match_idx * 2]
-        p2 = st.session_state.r16[match_idx * 2 + 1]
-        clicked = st.session_state.r16[idx]
-        if p1 and p2 and clicked:
-            if st.session_state.qf[match_idx] == clicked:
-                cascade_reset("qf", match_idx)
-            else:
-                cascade_reset("qf", match_idx)
-                st.session_state.qf[match_idx] = clicked
-                st.session_state.scores_r16[match_idx] = calc_match_score(p1, p2)
-
-    elif stage == "qf":
-        match_idx = idx // 2
-        p1 = st.session_state.qf[match_idx * 2]
-        p2 = st.session_state.qf[match_idx * 2 + 1]
-        clicked = st.session_state.qf[idx]
-        if p1 and p2 and clicked:
-            if st.session_state.sf[match_idx] == clicked:
-                cascade_reset("sf", match_idx)
-            else:
-                cascade_reset("sf", match_idx)
-                st.session_state.sf[match_idx] = clicked
-                st.session_state.scores_qf[match_idx] = calc_match_score(p1, p2)
-
-    elif stage == "sf":
-        match_idx = idx // 2
-        p1 = st.session_state.sf[match_idx * 2]
-        p2 = st.session_state.sf[match_idx * 2 + 1]
-        clicked = st.session_state.sf[idx]
-        if p1 and p2 and clicked:
-            if st.session_state.finals[match_idx] == clicked:
-                cascade_reset("finals", match_idx)
-            else:
-                cascade_reset("finals", match_idx)
-                st.session_state.finals[match_idx] = clicked
-                st.session_state.scores_sf[match_idx] = calc_match_score(p1, p2)
-
-    elif stage == "finals":
-        p1 = st.session_state.finals[0]
-        p2 = st.session_state.finals[1]
-        clicked = st.session_state.finals[idx]
-        if p1 and p2 and clicked:
-            if st.session_state.champion == clicked:
-                st.session_state.champion = None
-                st.session_state.score_finals = 0.0
-            else:
-                st.session_state.champion = clicked
-                st.session_state.score_finals = calc_match_score(p1, p2)
-
-st.title("AEW 16-Man Tournament GM")
-
-with st.sidebar:
-    st.header("🎮 Your GM Stats")
-    if personal_best:
-        try:
-            st.metric(label="🏆 Best Tournament Grade", value=f"{float(personal_best):.1f} / 100")
-        except ValueError:
-            st.metric(label="🏆 Best Tournament Grade", value="No completed tournaments yet")
-    else:
-        st.metric(label="🏆 Best Tournament Grade", value="No completed tournaments yet")
-    st.markdown("*(Your score is saved privately on this device)*")
-
-st.markdown("---")
-
-ctrl1, ctrl2 = st.columns([1, 3])
-with ctrl1:
-    if st.button("🚨 NEW TOURNAMENT", use_container_width=True, type="primary"):
-        reset_tournament()
+nav_c1, nav_c2, nav_c3 = st.columns([1.5, 2.2, 3])
+with nav_c1:
+    if st.button("🚨 NEW TOURNAMENT", type="primary"):
+        st.session_state.slots = {}
+        st.session_state.scores = {}
+        st.session_state.roster = get_shuffled_roster()
         st.rerun()
-with ctrl2:
-    if st.session_state.champion:
-        all_scores = st.session_state.scores_r16 + st.session_state.scores_qf + st.session_state.scores_sf + [st.session_state.score_finals]
-        avg_score = sum(all_scores) / len(all_scores)
-
-        if not personal_best or avg_score > float(personal_best):
-            localS.setItem("aew_tourney_pb", avg_score)
-            st.balloons()
-            st.success(f"🎉 NEW PERSONAL BEST! {st.session_state.champion.upper()} WINS! (Final Grade: {avg_score:.1f} / 100) 🎉")
-        else:
-            st.success(f"🏆 {st.session_state.champion.upper()} WINS THE TOURNAMENT! (Final Grade: {avg_score:.1f} / 100) 🏆")
-
-    elif st.session_state.draft_complete:
-        st.info("DRAFT COMPLETE! Click on match participants to advance winners.")
-    elif st.session_state.current_draw:
-        st.warning(f"**ON THE CLOCK:** :color[{st.session_state.current_draw}]{{foreground='#E0B700'}} (Click an empty R16 slot to place)")
-
-st.markdown("---")
-
-c0, c1, c2, c3, c4, c5, c6 = st.columns(7)
-
-def render_btn(col, label, stage, idx, state_list, score_list=None):
-    name = state_list[idx]
-
-    if not st.session_state.draft_complete:
-        if stage == "r16":
-            btn_text = name if name else ("Place Here" if st.session_state.current_draw else label)
-            btn_type = "secondary" if not name and not st.session_state.current_draw else "primary"
-        else:
-            btn_text = label
-            btn_type = "secondary"
+with nav_c2:
+    st.markdown(f"<p style='color: #e2e8f0; margin-top: 8px; font-weight: 700; font-size: 0.9rem;'>🏆 Personal Best: <span style='color:#ffd700;'>{st.session_state.pb_score}/100</span> | Grade: <span style='color:#10b981;'>{current_avg}</span></p>", unsafe_allow_html=True)
+with nav_c3:
+    if not draft_complete:
+        st.markdown(f"<p style='color: #ffd700; margin-top: 8px; font-weight: 900; font-size: 0.95rem; text-transform: uppercase;'>ON THE CLOCK: <span style='color:#ffffff; text-decoration: underline;'>{current_wrestler.upper()}</span> <span style='color: #ef4444;'>(Click empty slot)</span></p>", unsafe_allow_html=True)
     else:
-        if name:
-            btn_text = f"{name} (⭐ {score_list[idx]:.1f})" if score_list and score_list[idx] > 0 else name
-            btn_type = "primary"
-        else:
-            btn_text = label
-            btn_type = "secondary"
+        st.markdown("<p style='color: #00ff66; margin-top: 8px; font-weight: 900; font-size: 0.95rem;'>🎉 DRAFT COMPLETE! Click participants to advance winners.</p>", unsafe_allow_html=True)
 
-    with col:
-        if st.button(btn_text, key=f"{stage}_{idx}", use_container_width=True, type=btn_type):
-            handle_click(stage, idx)
-            st.rerun()
+st.markdown("<br>", unsafe_allow_html=True)
 
-with c0:
-    st.markdown("**Round of 16**")
-    for i in range(8):
-        render_btn(c0, f"Slot {i+1}", "r16", i, st.session_state.r16)
-        if i % 2 == 1 and i != 7: st.write("")
+def handle_r16_draft(key):
+    if key not in st.session_state.slots and not draft_complete:
+        st.session_state.slots[key] = current_wrestler
+        st.rerun()
 
+# --- BRACKET GRID (7 COLUMNS) ---
+c1, c2, c3, c4, c5, c6, c7 = st.columns([1.3, 1.2, 1.2, 1.5, 1.2, 1.2, 1.3])
+
+def get_label(slot_key, default_name):
+    name = st.session_state.slots.get(slot_key, default_name)
+    score = st.session_state.scores.get(slot_key)
+    if score and name != default_name:
+        return f"{name} ({score})"
+    return name
+
+# 1. LEFT - ROUND OF 16
 with c1:
-    st.markdown("**Quarterfinals**")
-    st.write("")
-    for i in range(4):
-        render_btn(c1, "QF Slot", "qf", i, st.session_state.qf, st.session_state.scores_r16)
-        if i != 3: st.write("")
-        st.write("")
+    st.markdown('<div class="round-header">ROUND OF 16</div>', unsafe_allow_html=True)
+    for i in range(8):
+        slot_key = f"r16_l_{i}"
+        is_filled = slot_key in st.session_state.slots
+        label = st.session_state.slots.get(slot_key, "Place Here")
+        is_disabled = (not draft_complete and is_filled) or (draft_complete and label == "Place Here")
+        if st.button(label, key=f"btn_{slot_key}", disabled=is_disabled):
+            if not draft_complete:
+                handle_r16_draft(slot_key)
+            else:
+                target_qf = f"qf_l_{i//2}"
+                st.session_state.slots[target_qf] = label
+                p_opp = st.session_state.slots.get(f"r16_l_{i^1}", "")
+                st.session_state.scores[target_qf] = calc_match_score(label, p_opp, round_mult=0.95)
+                st.rerun()
+        if i % 2 == 1 and i < 7:
+            st.markdown('<div style="height: 16px;"></div>', unsafe_allow_html=True)
 
+# 2. LEFT - QUARTERFINALS
 with c2:
-    st.markdown("**Semifinals**")
-    st.write("\n\n")
-    for i in range(2):
-        render_btn(c2, "SF Slot", "sf", i, st.session_state.sf, st.session_state.scores_qf)
-        if i == 0: st.write("\n\n\n\n\n\n")
+    st.markdown('<div class="round-header">QUARTERFINALS</div>', unsafe_allow_html=True)
+    st.markdown('<div class="qf-spacer"></div>', unsafe_allow_html=True)
+    for i in range(4):
+        qf_key = f"qf_l_{i}"
+        qf_label = get_label(qf_key, "QF Slot")
+        is_empty = ("QF Slot" in qf_label)
+        if st.button(qf_label, key=f"btn_{qf_key}", disabled=is_empty):
+            target_sf = f"sf_l_{i//2}"
+            raw_name = st.session_state.slots.get(qf_key, "")
+            st.session_state.slots[target_sf] = raw_name
+            opp_key = f"qf_l_{i^1}"
+            p_opp = st.session_state.slots.get(opp_key, "")
+            st.session_state.scores[target_sf] = calc_match_score(raw_name, p_opp, round_mult=1.0)
+            st.rerun()
+        if i < 3:
+            st.markdown('<div class="qf-gap"></div>', unsafe_allow_html=True)
 
+# 3. LEFT - SEMIFINALS
 with c3:
-    st.markdown("<h3 style='text-align: center; color: gold;'>FINALS</h3>", unsafe_allow_html=True)
-    st.write("\n\n\n")
-    render_btn(c3, "Finalist 1", "finals", 0, st.session_state.finals, st.session_state.scores_sf)
-    st.markdown("<h4 style='text-align: center; color: gray;'>VS</h4>", unsafe_allow_html=True)
-    render_btn(c3, "Finalist 2", "finals", 1, st.session_state.finals, st.session_state.scores_sf)
+    st.markdown('<div class="round-header">SEMIFINALS</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sf-spacer"></div>', unsafe_allow_html=True)
+    for i in range(2):
+        sf_key = f"sf_l_{i}"
+        sf_label = get_label(sf_key, "Semi Final")
+        is_empty = ("Semi Final" in sf_label)
+        if st.button(sf_label, key=f"btn_{sf_key}", disabled=is_empty):
+            raw_name = st.session_state.slots.get(sf_key, "")
+            st.session_state.slots["finalist_1"] = raw_name
+            p_opp = st.session_state.slots.get(f"sf_l_{i^1}", "")
+            st.session_state.scores["finalist_1"] = calc_match_score(raw_name, p_opp, round_mult=1.05)
+            st.rerun()
+        if i == 0:
+            st.markdown('<div class="sf-gap"></div>', unsafe_allow_html=True)
 
-    st.write("\n\n")
-    st.markdown("<h4 style='text-align: center;'>👑 CHAMPION 👑</h4>", unsafe_allow_html=True)
-    if st.session_state.champion:
-        st.button(f"{st.session_state.champion} (⭐ {st.session_state.score_finals:.1f})", key="champ_btn", type="primary", use_container_width=True)
-    else:
-        st.button("???", key="champ_btn_empty", disabled=True, use_container_width=True)
-
+# 4. CENTER - FINALS & CHAMPION
 with c4:
-    st.markdown("**Semifinals**")
-    st.write("\n\n")
-    for i in range(2, 4):
-        render_btn(c4, "SF Slot", "sf", i, st.session_state.sf, st.session_state.scores_qf)
-        if i == 2: st.write("\n\n\n\n\n\n")
+    st.markdown('<div class="finals-header">FINALS</div>', unsafe_allow_html=True)
+    st.markdown('<div class="finals-spacer"></div>', unsafe_allow_html=True)
 
+    f1_label = get_label("finalist_1", "Finalist 1")
+    if st.button(f1_label, key="btn_f1", disabled=("Finalist 1" in f1_label)):
+        raw_name = st.session_state.slots.get("finalist_1", "")
+        st.session_state.slots["champion"] = raw_name
+        f2_raw = st.session_state.slots.get("finalist_2", "")
+        st.session_state.scores["champion"] = calc_match_score(raw_name, f2_raw, round_mult=1.1)
+        st.rerun()
+
+    st.markdown("<p style='text-align: center; color: #ef4444; font-weight: 900; margin: 6px 0; letter-spacing: 0.15em; font-family: Montserrat;'>VS</p>", unsafe_allow_html=True)
+
+    f2_label = get_label("finalist_2", "Finalist 2")
+    if st.button(f2_label, key="btn_f2", disabled=("Finalist 2" in f2_label)):
+        raw_name = st.session_state.slots.get("finalist_2", "")
+        st.session_state.slots["champion"] = raw_name
+        f1_raw = st.session_state.slots.get("finalist_1", "")
+        st.session_state.scores["champion"] = calc_match_score(raw_name, f1_raw, round_mult=1.1)
+        st.rerun()
+
+    st.markdown('<div style="height: 35px;"></div>', unsafe_allow_html=True)
+    champ_label = get_label("champion", "???")
+    st.markdown('<div class="champ-container">', unsafe_allow_html=True)
+    st.button(f"🏆 {champ_label}", key="btn_champ", disabled=("???" in champ_label))
+    st.markdown('</div>', unsafe_allow_html=True)
+
+# 5. RIGHT - SEMIFINALS
 with c5:
-    st.markdown("**Quarterfinals**")
-    st.write("")
-    for i in range(4, 8):
-        render_btn(c5, "QF Slot", "qf", i, st.session_state.qf, st.session_state.scores_r16)
-        if i != 7: st.write("")
-        st.write("")
+    st.markdown('<div class="round-header">SEMIFINALS</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sf-spacer"></div>', unsafe_allow_html=True)
+    for i in range(2):
+        sf_key = f"sf_r_{i}"
+        sf_label = get_label(sf_key, "Semi Final")
+        is_empty = ("Semi Final" in sf_label)
+        if st.button(sf_label, key=f"btn_{sf_key}", disabled=is_empty):
+            raw_name = st.session_state.slots.get(sf_key, "")
+            st.session_state.slots["finalist_2"] = raw_name
+            p_opp = st.session_state.slots.get(f"sf_r_{i^1}", "")
+            st.session_state.scores["finalist_2"] = calc_match_score(raw_name, p_opp, round_mult=1.05)
+            st.rerun()
+        if i == 0:
+            st.markdown('<div class="sf-gap"></div>', unsafe_allow_html=True)
 
+# 6. RIGHT - QUARTERFINALS
 with c6:
-    st.markdown("**Round of 16**")
-    for i in range(8, 16):
-        render_btn(c6, f"Slot {i+9}", "r16", i, st.session_state.r16)
-        if i % 2 == 1 and i != 15: st.write("")
+    st.markdown('<div class="round-header">QUARTERFINALS</div>', unsafe_allow_html=True)
+    st.markdown('<div class="qf-spacer"></div>', unsafe_allow_html=True)
+    for i in range(4):
+        qf_key = f"qf_r_{i}"
+        qf_label = get_label(qf_key, "QF Slot")
+        is_empty = ("QF Slot" in qf_label)
+        if st.button(qf_label, key=f"btn_{qf_key}", disabled=is_empty):
+            target_sf = f"sf_r_{i//2}"
+            raw_name = st.session_state.slots.get(qf_key, "")
+            st.session_state.slots[target_sf] = raw_name
+            opp_key = f"qf_r_{i^1}"
+            p_opp = st.session_state.slots.get(opp_key, "")
+            st.session_state.scores[target_sf] = calc_match_score(raw_name, p_opp, round_mult=1.0)
+            st.rerun()
+        if i < 3:
+            st.markdown('<div class="qf-gap"></div>', unsafe_allow_html=True)
+
+# 7. RIGHT - ROUND OF 16
+with c7:
+    st.markdown('<div class="round-header">ROUND OF 16</div>', unsafe_allow_html=True)
+    for i in range(8):
+        slot_key = f"r16_r_{i}"
+        is_filled = slot_key in st.session_state.slots
+        label = st.session_state.slots.get(slot_key, "Place Here")
+        is_disabled = (not draft_complete and is_filled) or (draft_complete and label == "Place Here")
+        if st.button(label, key=f"btn_{slot_key}", disabled=is_disabled):
+            if not draft_complete:
+                handle_r16_draft(slot_key)
+            else:
+                target_qf = f"qf_r_{i//2}"
+                st.session_state.slots[target_qf] = label
+                p_opp = st.session_state.slots.get(f"r16_r_{i^1}", "")
+                st.session_state.scores[target_qf] = calc_match_score(label, p_opp, round_mult=0.95)
+                st.rerun()
+        if i % 2 == 1 and i < 7:
+            st.markdown('<div style="height: 16px;"></div>', unsafe_allow_html=True)
