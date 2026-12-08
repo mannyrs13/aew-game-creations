@@ -1,397 +1,410 @@
 import streamlit as st
 import random
+from streamlit_local_storage import LocalStorage
 
-# 1. Page Configuration
-st.set_page_config(
-    page_title="AEW 16-Man Tournament GM",
-    page_icon="🏆",
-    layout="wide",
-    initial_sidebar_state="collapsed"
-)
+st.set_page_config(page_title="AEW PPV GM Booker", page_icon="📋", layout="wide")
 
-# 2. Premium AEW CSS Theme
-st.markdown("""
-    <style>
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap');
+# Initialize Local Storage
+localS = LocalStorage()
 
-    html, body, [data-testid="stAppViewContainer"], .stApp {
-        overflow-y: auto !important;
-        height: auto !important;
-    }
+# Retrieve the saved Personal Best (if it exists)
+personal_best = localS.getItem("aew_ppv_pb")
 
-    /* Page Spacing */
-    .block-container {
-        padding-top: 3rem !important;
-        padding-bottom: 2rem !important;
-        max-width: 99% !important;
-    }
+# --- DECEMBER 2026 ROSTER (Strictly Separated) ---
+MENS_ROSTER = [
+    "Will Ospreay", "MJF", "Swerve Strickland", "Hangman Adam Page", "Kazuchika Okada", "Samoa Joe",
+    "Darby Allin", "Eddie Kingston", "Jack Perry", "Orange Cassidy", "Mark Briscoe",
+    "Daniel Garcia", "Konosuke Takeshita", "Ricochet", "Roderick Strong", "Claudio Castagnoli",
+    "Kenny Omega", "Jon Moxley", "Kevin Knight", "Kyle Fletcher", "Shelton Benjamin", "Bobby Lashley",
+    "Hologram", "Christian Cage", "Cope", "Buddy Matthews", "Brody King", "Sammy Guevara",
+    "Katsuyori Shibata", "Jay White", "Juice Robinson", "Ace Austin", "David Finlay", "Clark Connors",
+    "Hook", "The Beast Mortos", "Rush", "Dralistico", "Wardlow", "Chris Jericho",
+    "Lio Rush", "Kyle O'Reilly", "Andrade El Idolo", "Brian Cage", "Lance Archer", "Wheeler Yuta",
+    "Trent Beretta", "Action Andretti", "Komander", "Scorpio Sky", "Bandido", "Mike Bailey",
+    "Lee Johnson", "Mark Davis", "Josh Alexander", "Jake Doyle", "El Clon", "Ilja Dragunov",
+    "Anthony Bowens", "Dustin Rhodes", "Bryan Danielson", "Kota Ibushi", "Austin Creed", "Kofi"
+]
 
-    /* Main App Background */
-    .stApp {
-        background: radial-gradient(circle at center, #161c28 0%, #090c12 100%) !important;
-    }
+WOMENS_ROSTER = [
+    "Mercedes Moné", "Thekla", "Hikaru Shida", "Jamie Hayter", "Toni Storm", "Britt Baker",
+    "Kris Statlander", "Deonna Purrazzo", "Mina Shirakawa", "Athena", "Julia Hart", "Willow Nightingale",
+    "Maya World", "Anna Jay", "Queen Aminata", "Kamille", "Serena Deeb", "Skye Blue", "Thunder Rosa",
+    "Billie Starkz", "Red Velvet", "Harley Cameron", "Megan Bayne", "Zeuxis",
+    "Diamante", "Penelope Ford", "Taya Valkyrie", "Emi Sakura", "Lena Kross", "Alex Windsor",
+    "Dani Luna", "Hyan", "Leila Grey", "Marina Shafir", "Nyla Rose", "Ruby Soho"
+]
 
-    /* SOLID WHITE SIDEBAR OVERRIDE */
-    [data-testid="stSidebar"], section[data-testid="stSidebar"] {
-        background-color: #ffffff !important;
-        border-right: 1px solid #e2e8f0 !important;
-    }
+TAG_ROSTER = [
+    "The Young Bucks", "FTR", "The Death Riders", "The Don Callis Family", "The Gunns", "The Hurt Syndicate",
+    "Private Party", "The Outrunners", "Top Flight", "The Premier Athletes", "Brodido",
+    "La Facción Ingobernable", "Motor City Machine Guns", "Dark Order", "Gates of Agony",
+    "The Demand", "The Cut", "Cope & Christian", "Jurassic Express", "Los Titanes del Aire",
+    "RPG Vice", "SkyFlight", "The Swirl", "The New Level", "Shane Taylor Promotions"
+]
 
-    [data-testid="stSidebar"] * {
-        color: #000000 !important;
-    }
+WOMENS_TAG_ROSTER = [
+    "Divine Dominion", "Wrathlander", "Timeless Love Bombs", "Sisters of Sin",
+    "The Brawling Birds", "M.I.T.", "Hyan & Maya World"
+]
 
-    /* Main Big AEW Gold Header */
-    .aew-main-title {
-        text-align: center;
-        font-size: 2.6rem;
-        font-weight: 900;
-        color: #ffd700;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        margin-top: 10px !important;
-        margin-bottom: 0.8rem;
-        font-family: 'Impact', 'Montserrat', sans-serif, Arial;
-        text-shadow: 0 0 16px rgba(255, 215, 0, 0.5), 0 0 30px rgba(255, 215, 0, 0.2);
-    }
+TRIOS_ROSTER = [
+    "The Elite", "The Death Riders", "The Conglomeration", "The Hurt Syndicate", "The Don Callis Family",
+    "The Cut", "La Facción Ingobernable", "Dark Order", "The Opps", "Triangle of Madness",
+    "Top Flight & Action Andretti", "The Demand", "The Infantry"
+]
 
-    /* Column Round Headers */
-    .round-header {
-        text-align: center;
-        font-size: 0.85rem;
-        font-weight: 900;
-        color: #ffd700;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        font-family: 'Impact', 'Montserrat', sans-serif;
-        padding: 4px 0;
-        margin-bottom: 8px;
-        border-bottom: 1px solid #2b384e;
-        text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
-    }
+CROSSOVER_MENS = [
+    "Shingo Takagi", "Zack Sabre Jr.", "Hiromu Takahashi", "Hiroshi Tanahashi", "Yota Tsuji",
+    "Tomohiro Ishii", "Gabe Kidd", "Hechicero", "Mistico", "Atlantis Jr.", "Mascara Dorada",
+    "Volador Jr.", "Titan", "El Desperado"
+]
+CROSSOVER_WOMENS = ["Mayu Iwatani", "AZM", "Starlight Kid", "Momo Watanabe", "Persephone"]
+CROSSOVER_TAG = ["TMDK", "Bishamon", "Guerreros Laguneros"]
+CROSSOVER_TRIOS = ["TMDK", "Mistico, Volador Jr. & Atlantis Jr."]
 
-    .finals-header {
-        text-align: center;
-        font-size: 1.1rem;
-        font-weight: 900;
-        color: #ffd700;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        font-family: 'Impact', 'Montserrat', sans-serif;
-        padding: 4px 0;
-        margin-bottom: 8px;
-        border-bottom: 1px solid #ffd700;
-        text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
-    }
+# --- BOOKING FREQUENCIES ---
+BOOKING_FREQUENCY = {
+    # Men
+    "Jon Moxley": 4, "Roderick Strong": 4, "Konosuke Takeshita": 4, "Daniel Garcia": 4, "Kyle Fletcher": 4,
+    "Bandido": 4, "Mike Bailey": 4, "Claudio Castagnoli": 4, "Kevin Knight": 4, "Mark Briscoe": 4,
+    "Ricochet": 3, "Kyle O'Reilly": 3, "Brody King": 3, "Wheeler Yuta": 3, "Samoa Joe": 3,
+    "Kazuchika Okada": 3, "Hangman Adam Page": 3, "Katsuyori Shibata": 3, "Orange Cassidy": 3,
+    "Andrade El Idolo": 3, "Ace Austin": 3, "David Finlay": 3, "Clark Connors": 3, "Mark Davis": 3,
+    "Swerve Strickland": 2, "Will Ospreay": 2, "The Beast Mortos": 2, "Lance Archer": 2,
+    "Bobby Lashley": 2, "Shelton Benjamin": 2, "Hook": 2, "Hologram": 2, "Rush": 2, "Dralistico": 2,
+    "Josh Alexander": 2, "Jake Doyle": 2, "El Clon": 2, "Ilja Dragunov": 2, "Austin Creed": 2, "Kofi": 2,
+    "MJF": 1, "Kenny Omega": 1, "Eddie Kingston": 1, "Darby Allin": 1, "Chris Jericho": 1,
+    "Jay White": 1, "Christian Cage": 1, "Cope": 1, "Juice Robinson": 1, "Komander": 1, "Lio Rush": 1,
+    "Brian Cage": 1, "Sammy Guevara": 1, "Trent Beretta": 1, "Action Andretti": 1, "Scorpio Sky": 1,
+    "Buddy Matthews": 1, "Wardlow": 1, "Lee Johnson": 1, "Anthony Bowens": 1, "Dustin Rhodes": 1,
+    "Bryan Danielson": 1, "Kota Ibushi": 1,
 
-    /* ACTIVE / EMPTY SLOT BUTTONS ("Place Here") */
-    div.stButton > button {
-        width: 100% !important;
-        background: linear-gradient(135deg, #ffd700 0%, #d4af37 100%) !important;
-        color: #000000 !important;
-        border: 2px solid #ffe566 !important;
-        border-radius: 5px !important;
-        padding: 0.38rem 0.1rem !important;
-        font-weight: 900 !important;
-        font-size: 0.78rem !important;
-        font-family: 'Montserrat', sans-serif !important;
-        letter-spacing: -0.01em !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-        margin: 2px 0 !important;
-        box-shadow: 0 4px 12px rgba(255, 215, 0, 0.35) !important;
-        transition: all 0.15s ease-in-out !important;
-    }
+    # Women
+    "Megan Bayne": 4, "Toni Storm": 3, "Mercedes Moné": 3, "Willow Nightingale": 3, "Harley Cameron": 3,
+    "Julia Hart": 3, "Kris Statlander": 3, "Alex Windsor": 3,
+    "Skye Blue": 2, "Thekla": 2, "Mina Shirakawa": 2, "Jamie Hayter": 2, "Athena": 2, "Queen Aminata": 2,
+    "Lena Kross": 2, "Marina Shafir": 2,
+    "Hikaru Shida": 1, "Deonna Purrazzo": 1, "Thunder Rosa": 1, "Kamille": 1, "Zeuxis": 1,
+    "Serena Deeb": 1, "Billie Starkz": 1, "Red Velvet": 1, "Anna Jay": 1, "Maya World": 1,
+    "Taya Valkyrie": 1, "Penelope Ford": 1, "Diamante": 1, "Emi Sakura": 1, "Britt Baker": 1,
+    "Dani Luna": 1, "Hyan": 1, "Leila Grey": 1, "Nyla Rose": 1, "Ruby Soho": 1,
 
-    div.stButton > button:hover {
-        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
-        color: #ffffff !important;
-        border-color: #f87171 !important;
-        box-shadow: 0 0 15px rgba(239, 68, 68, 0.6) !important;
-        transform: scale(1.02);
-    }
+    # Teams & Factions
+    "FTR": 3, "The Young Bucks": 3, "The Death Riders": 4, "The Don Callis Family": 4,
+    "The Conglomeration": 4, "The Hurt Syndicate": 2, "Motor City Machine Guns": 1, "The Outrunners": 2,
+    "Private Party": 1, "La Facción Ingobernable": 2, "Top Flight": 2, "The Gunns": 2,
+    "The Demand": 3, "The Cut": 3, "Brodido": 3, "Cope & Christian": 2, "Jurassic Express": 2,
+    "Los Titanes del Aire": 2, "RPG Vice": 2, "The Swirl": 2, "The New Level": 2,
+    "Shane Taylor Promotions": 2, "Gates of Agony": 2, "Dark Order": 1, "SkyFlight": 1,
+    "The Premier Athletes": 1, "The Elite": 3, "The Opps": 3, "Top Flight & Action Andretti": 2,
+    "The Infantry": 2,
 
-    /* FILLED / PLACED WRESTLER CARDS */
-    div.stButton > button:disabled {
-        background: linear-gradient(180deg, #1a2233 0%, #0d121d 100%) !important;
-        color: #ffffff !important;
-        border: 1px solid #2b384e !important;
-        border-left: 4px solid #00ff66 !important;
-        border-radius: 5px !important;
-        opacity: 0.95 !important;
-        font-weight: 800 !important;
-        font-size: 0.78rem !important;
-        letter-spacing: -0.01em !important;
-        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6) !important;
-    }
+    # Women's Teams & Trios
+    "Timeless Love Bombs": 3, "Sisters of Sin": 2, "The Brawling Birds": 3, "Divine Dominion": 3,
+    "Wrathlander": 3, "M.I.T.": 2, "Hyan & Maya World": 2, "Triangle of Madness": 3,
 
-    /* CHAMPION HIGHLIGHT CARD */
-    .champ-container div.stButton > button:disabled {
-        background: radial-gradient(circle, #2a220a 0%, #0d1117 100%) !important;
-        border: 2px solid #ffd700 !important;
-        color: #ffd700 !important;
-        font-size: 0.88rem !important;
-        font-family: 'Impact', 'Montserrat', sans-serif !important;
-        letter-spacing: 0.02em !important;
-        box-shadow: 0 0 20px rgba(255, 215, 0, 0.4) !important;
-    }
-
-    .qf-spacer { height: 25px; }
-    .qf-gap { height: 62px; }
-    .sf-spacer { height: 85px; }
-    .sf-gap { height: 140px; }
-    .finals-spacer { height: 50px; }
-    </style>
-""", unsafe_allow_html=True)
-
-# 3. EXPANDED & BALANCED SINGLES POOL DATABASE
-TOP_TIER_SINGLES = {
-    "Will Ospreay": 97.5, "MJF": 97.0, "Kenny Omega": 97.0, "Jon Moxley": 96.0,
-    "Kazuchika Okada": 96.0, "Swerve Strickland": 95.0, "Zack Sabre Jr.": 94.0,
-    "Shingo Takagi": 93.0, "Hangman Adam Page": 91.2, "Jay White": 90.5,
-    "Christian Cage": 90.0, "Mistico": 90.0
+    # Crossovers
+    "Zack Sabre Jr.": 3, "Shingo Takagi": 3, "Mistico": 3, "Hechicero": 3, "Hiromu Takahashi": 2,
+    "Yota Tsuji": 2, "El Desperado": 2, "Tomohiro Ishii": 2, "Gabe Kidd": 2, "Volador Jr.": 2,
+    "Atlantis Jr.": 2, "Mascara Dorada": 2, "Hiroshi Tanahashi": 1, "Titan": 1,
+    "Mayu Iwatani": 3, "Starlight Kid": 3, "AZM": 2, "Momo Watanabe": 2, "Persephone": 2,
+    "TMDK": 3, "Bishamon": 2, "Guerreros Laguneros": 2, "Mistico, Volador Jr. & Atlantis Jr.": 2
 }
 
-UPPER_MIDCARD_SINGLES = {
-    "Darby Allin": 89.0, "Claudio Castagnoli": 88.7, "Samoa Joe": 88.0, "Bobby Lashley": 88.0,
-    "Ricochet": 87.8, "Chris Jericho": 87.0, "Orange Cassidy": 86.5, "Kyle Fletcher": 86.4,
-    "Bandido": 85.8, "Eddie Kingston": 85.5, "Konosuke Takeshita": 85.5, "Andrade El Idolo": 85.0,
-    "Katsuyori Shibata": 85.0, "Gabe Kidd": 84.5, "Mark Briscoe": 83.8, "David Finlay": 83.8,
-    "Jack Perry": 82.5, "Buddy Matthews": 82.5, "Rush": 82.0
+# --- STAR POWER SCORING DATABASE ---
+STAR_POWER_DB = {
+    "Will Ospreay": 98, "MJF": 97, "Kenny Omega": 97, "Jon Moxley": 96, "Kazuchika Okada": 96,
+    "Swerve Strickland": 95, "Zack Sabre Jr.": 94, "Shingo Takagi": 93, "Christian Cage": 92, "Cope": 93,
+    "Mistico": 92, "Hiromu Takahashi": 91, "Hiroshi Tanahashi": 90, "Hangman Adam Page": 90,
+    "Jay White": 90, "Bryan Danielson": 95, "Darby Allin": 89, "Samoa Joe": 88, "Bobby Lashley": 88,
+    "Chris Jericho": 87, "Orange Cassidy": 87, "Tomohiro Ishii": 87, "Claudio Castagnoli": 86,
+    "Hechicero": 86, "Yota Tsuji": 86, "Eddie Kingston": 85, "Konosuke Takeshita": 85,
+    "Andrade El Idolo": 85, "El Desperado": 85, "Ricochet": 84, "Katsuyori Shibata": 84,
+    "Bandido": 84, "Gabe Kidd": 84, "Volador Jr.": 84, "Mark Briscoe": 83, "Jack Perry": 82,
+    "Buddy Matthews": 82, "Rush": 82, "Dralistico": 80, "Atlantis Jr.": 82, "Mascara Dorada": 82,
+    "Mike Bailey": 82, "Kevin Knight": 83, "Shelton Benjamin": 81, "Brody King": 81, "Hook": 81,
+    "Roderick Strong": 80, "Juice Robinson": 80, "Wardlow": 80, "Kyle O'Reilly": 80, "Titan": 80,
+    "Kyle Fletcher": 84, "Mark Davis": 80, "Josh Alexander": 82, "Jake Doyle": 78, "El Clon": 79,
+    "Ilja Dragunov": 85, "Sammy Guevara": 79, "Brian Cage": 79, "Daniel Garcia": 78,
+    "Wheeler Yuta": 78, "Lio Rush": 78, "The Beast Mortos": 77, "Lance Archer": 77,
+    "Trent Beretta": 76, "Hologram": 76, "Scorpio Sky": 75, "Lee Johnson": 75, "Komander": 74,
+    "Action Andretti": 71, "Ace Austin": 81, "David Finlay": 83, "Clark Connors": 80,
+    "Anthony Bowens": 78, "Dustin Rhodes": 80, "Kota Ibushi": 86, "Austin Creed": 80, "Kofi": 81,
+
+    "Mercedes Moné": 96, "Toni Storm": 94, "Mayu Iwatani": 93, "Jamie Hayter": 92, "Britt Baker": 91,
+    "Athena": 89, "Hikaru Shida": 88, "Willow Nightingale": 88, "Mina Shirakawa": 86,
+    "Starlight Kid": 86, "Kris Statlander": 86, "Thunder Rosa": 85, "AZM": 85, "Julia Hart": 84,
+    "Momo Watanabe": 84, "Deonna Purrazzo": 83, "Serena Deeb": 82, "Kamille": 80, "Persephone": 80,
+    "Skye Blue": 79, "Megan Bayne": 81, "Queen Aminata": 80, "Taya Valkyrie": 77, "Billie Starkz": 76,
+    "Thekla": 76, "Anna Jay": 75, "Zeuxis": 75, "Red Velvet": 74, "Emi Sakura": 74, "Maya World": 73,
+    "Alex Windsor": 78, "Harley Cameron": 76, "Penelope Ford": 72, "Lena Kross": 75, "Diamante": 71,
+    "Dani Luna": 74, "Hyan": 72, "Leila Grey": 73, "Marina Shafir": 77, "Nyla Rose": 76, "Ruby Soho": 78,
+
+    "The Elite": 95, "The Young Bucks": 95, "FTR": 94, "The Death Riders": 93,
+    "Timeless Love Bombs": 90, "The Hurt Syndicate": 89, "Motor City Machine Guns": 88,
+    "TMDK": 88, "Mistico, Volador Jr. & Atlantis Jr.": 88, "The Conglomeration": 86,
+    "Bishamon": 86, "The Don Callis Family": 86, "The Cut": 85, "Brodido": 86,
+    "Cope & Christian": 90, "The Opps": 87, "Triangle of Madness": 84, "The Brawling Birds": 86,
+    "Guerreros Laguneros": 85, "Wrathlander": 85, "La Facción Ingobernable": 83, "The Gunns": 82,
+    "Sisters of Sin": 82, "Top Flight": 80, "Top Flight & Action Andretti": 79, "The Outrunners": 79,
+    "Private Party": 78, "SkyFlight": 78, "The Swirl": 76, "The New Level": 80,
+    "Shane Taylor Promotions": 77, "Gates of Agony": 76, "The Demand": 84, "Divine Dominion": 78,
+    "Dark Order": 75, "The Premier Athletes": 74, "The Infantry": 75, "M.I.T.": 82,
+    "Hyan & Maya World": 73, "Jurassic Express": 83, "Los Titanes del Aire": 78, "RPG Vice": 80
 }
 
-MIDCARD_SINGLES = {
-    "Juice Robinson": 82.5, "Roderick Strong": 82.3, "Wheeler Yuta": 82.3, "Trey Miguel": 82.0,
-    "Ace Austin": 81.8, "Daniel Garcia": 81.5, "Zachary Wentz": 81.2, "Shelton Benjamin": 81.0,
-    "Brody King": 81.0, "Clark Connors": 81.0, "Hook": 81.0, "Wardlow": 80.0,
-    "Kyle O'Reilly": 80.0, "Hologram": 80.0, "Myron Reed": 79.5, "Sammy Guevara": 79.0,
-    "Brian Cage": 79.0, "Lio Rush": 78.0, "The Beast Mortos": 77.0, "Lance Archer": 77.0,
-    "Trent Beretta": 76.0, "Scorpio Sky": 75.0, "Lee Johnson": 75.0, "Komander": 74.0,
-    "Action Andretti": 71.0
-}
+# --- AEW UNIVERSE DATA ---
+PPV_EVENTS = [
+    "AEW Revolution", "AEW Dynasty", "AEW Double or Nothing", "AEW x NJPW Forbidden Door",
+    "AEW All In", "AEW All Out", "AEW WrestleDream", "AEW Full Gear", "AEW Worlds End"
+]
+MATCH_COUNTS = [8, 9, 10]
 
-# Merge complete database for match score lookups
-RATINGS = {**TOP_TIER_SINGLES, **UPPER_MIDCARD_SINGLES, **MIDCARD_SINGLES}
+# --- SESSION STATE INITIALIZATION ---
+if "card_data" not in st.session_state:
+    st.session_state.card_data = []
+if "used_talent" not in st.session_state:
+    st.session_state.used_talent = []
+if "current_draw" not in st.session_state:
+    st.session_state.current_draw = None
+if "current_draw_type" not in st.session_state:
+    st.session_state.current_draw_type = None
+if "selected_ppv" not in st.session_state:
+    st.session_state.selected_ppv = ""
+if "is_fd" not in st.session_state:
+    st.session_state.is_fd = False
 
-def get_shuffled_roster():
-    # Randomly select a balanced mix for each tournament:
-    # 4 Top Stars + 8 Upper Midcarders + 4 Midcarders = 16 Total
-    top_picks = random.sample(list(TOP_TIER_SINGLES.keys()), 4)
-    upper_picks = random.sample(list(UPPER_MIDCARD_SINGLES.keys()), 8)
-    mid_picks = random.sample(list(MIDCARD_SINGLES.keys()), 4)
-    
-    full_pool = top_picks + upper_picks + mid_picks
-    random.shuffle(full_pool)
-    return full_pool
+# --- HELPER LOGIC ---
+def get_slot_type(match_type):
+    if "Women's World Tag" in match_type: return "Womens Tag"
+    if "Women" in match_type or "TBS" in match_type: return "Womens Singles"
+    if "World Tag Team" in match_type: return "Mens Tag"
+    if "Trios" in match_type: return "Trios"
+    if "Anarchy" in match_type: return "Mens Singles"
+    return "Mens Singles"
 
-# Initialize Session State
-if "slots" not in st.session_state:
-    st.session_state.slots = {}
-if "scores" not in st.session_state:
-    st.session_state.scores = {}
-if "pb_score" not in st.session_state:
-    st.session_state.pb_score = 87.8
-if "roster" not in st.session_state:
-    st.session_state.roster = get_shuffled_roster()
+def get_pool_for_type(slot_type):
+    if slot_type == "Womens Tag": return WOMENS_TAG_ROSTER
+    if slot_type == "Womens Singles": return WOMENS_ROSTER + (CROSSOVER_WOMENS if st.session_state.is_fd else [])
+    if slot_type == "Mens Tag": return TAG_ROSTER + (CROSSOVER_TAG if st.session_state.is_fd else [])
+    if slot_type == "Trios": return TRIOS_ROSTER + (CROSSOVER_TRIOS if st.session_state.is_fd else [])
+    return MENS_ROSTER + (CROSSOVER_MENS if st.session_state.is_fd else [])
 
-drafted_count = sum(1 for k in st.session_state.slots.keys() if k.startswith("r16_"))
-draft_complete = (drafted_count >= 16)
-current_wrestler = st.session_state.roster[drafted_count] if not draft_complete else None
+def calc_score(slots):
+    scores = [STAR_POWER_DB.get(s["filled"].replace(" (c)", ""), 75) for s in slots if s["filled"]]
+    base = sum(scores) / len(scores) if scores else 75
+    var = random.uniform(-2.0, 4.0)
+    return min(100.0, max(0.0, base + var))
 
-def calc_match_score(p1, p2, round_mult=1.0):
-    if p1 in RATINGS and p2 in RATINGS:
-        base = (RATINGS[p1] + RATINGS[p2]) / 2.0
-        penalty = abs(RATINGS[p1] - RATINGS[p2]) * 0.25
-        return round(min((base - penalty) * round_mult, 100.0), 1)
-    return 84.0
+def generate_skeleton():
+    st.session_state.selected_ppv = random.choice(PPV_EVENTS)
+    count = random.choice(MATCH_COUNTS)
+    st.session_state.is_fd = "FORBIDDEN DOOR" in st.session_state.selected_ppv.upper()
 
-all_scores = list(st.session_state.scores.values())
-if all_scores:
-    current_avg = round(sum(all_scores) / len(all_scores), 1)
-    if current_avg > st.session_state.pb_score:
-        st.session_state.pb_score = current_avg
-else:
-    current_avg = "--"
+    anchor_matches = ["AEW Women's World Championship", "AEW World Championship"]
+    if "DOUBLE OR NOTHING" in st.session_state.selected_ppv.upper():
+        anchor_matches.append("Anarchy in the Arena")
 
-# --- TOP HEADER SECTION ---
-st.markdown('<div class="aew-main-title">AEW TOURNAMENT GM</div>', unsafe_allow_html=True)
+    pool = [
+        "AEW World Tag Team Championship", "AEW Women's World Tag Team Championship",
+        "AEW World Trios Championship", "AEW Continental Championship",
+        "AEW International Championship", "AEW National Championship",
+        "AEW TNT Championship", "AEW TBS Championship",
+        "Men's Regular Match", "Women's Regular Match"
+    ]
 
-nav_c1, nav_c2, nav_c3 = st.columns([1.5, 2.2, 3])
-with nav_c1:
-    if st.button("🚨 NEW TOURNAMENT", type="primary"):
-        st.session_state.slots = {}
-        st.session_state.scores = {}
-        st.session_state.roster = get_shuffled_roster()
-        st.rerun()
+    if st.session_state.is_fd:
+        pool.remove("Men's Regular Match")
+        pool.remove("Women's Regular Match")
+        pool.extend(["Men's Owen Hart Final", "Women's Owen Hart Final"])
+    if "WORLDS END" in st.session_state.selected_ppv.upper():
+        pool.remove("AEW Continental Championship")
+        pool.append("Continental Classic Final")
 
-with nav_c2:
-    st.markdown(f"<p style='color: #e2e8f0; margin-top: 8px; font-weight: 700; font-size: 0.9rem;'>🏆 Personal Best: <span style='color:#ffd700;'>{st.session_state.pb_score}/100</span> | Grade: <span style='color:#10b981;'>{current_avg}</span></p>", unsafe_allow_html=True)
+    card_data = []
+    for idx in range(count):
+        matches_remaining = count - idx
+        is_anchor = matches_remaining <= len(anchor_matches)
+        raw_type = anchor_matches[-matches_remaining] if is_anchor else random.choice(pool)
+        if not is_anchor:
+            pool.remove(raw_type)
 
-with nav_c3:
-    if not draft_complete:
-        st.markdown(f"<p style='color: #ffd700; margin-top: 8px; font-weight: 900; font-size: 0.95rem; text-transform: uppercase;'>ON THE CLOCK: <span style='color:#ffffff; text-decoration: underline;'>{current_wrestler.upper()}</span> <span style='color: #ef4444;'>(Click empty slot)</span></p>", unsafe_allow_html=True)
+        if "Anarchy in the Arena" in raw_type:
+            num_slots = random.choice([8, 10])
+            stip = f"{num_slots}-Man"
+        elif "Tag" in raw_type:
+            stip, num_slots = random.choices([("Standard", 2), ("3-Way", 3), ("4-Way", 4)], weights=[70, 20, 10])[0]
+        elif "Trios" in raw_type:
+            stip, num_slots = random.choices([("Standard", 2), ("3-Way", 3)], weights=[80, 20])[0]
+        else:
+            stip, num_slots = random.choices([("Standard", 2), ("Triple Threat", 3), ("Fatal 4-Way", 4)], weights=[70, 20, 10])[0]
+
+        display_type = f"{raw_type} ({stip})" if stip != "Standard" else raw_type
+        slot_type = get_slot_type(raw_type)
+
+        slots = [{"id": i, "type": slot_type, "filled": None} for i in range(num_slots)]
+        card_data.append({"id": idx, "type": display_type, "slots": slots, "score": 0.0})
+
+    st.session_state.card_data = card_data
+    st.session_state.used_talent = []
+    st.session_state.current_draw = None
+    st.session_state.current_draw_type = None
+
+def draw_talent():
+    if st.session_state.current_draw and st.session_state.current_draw != "CARD COMPLETE!":
+        return
+
+    open_types = set()
+    for m in st.session_state.card_data:
+        for slot in m["slots"]:
+            if slot["filled"] is None:
+                open_types.add(slot["type"])
+
+    if not open_types:
+        st.session_state.current_draw = "CARD COMPLETE!"
+        st.session_state.current_draw_type = None
+        return
+
+    chosen_type = random.choice(list(open_types))
+    pool = get_pool_for_type(chosen_type)
+    avail = [t for t in pool if t not in st.session_state.used_talent]
+
+    if avail:
+        weights = [BOOKING_FREQUENCY.get(t, 2) for t in avail]
+        drawn = random.choices(avail, weights=weights, k=1)[0]
+        st.session_state.current_draw = drawn
+        st.session_state.current_draw_type = chosen_type
+        st.session_state.used_talent.append(drawn)
     else:
-        st.markdown("<p style='color: #00ff66; margin-top: 8px; font-weight: 900; font-size: 0.95rem;'>🎉 DRAFT COMPLETE! Click participants to advance winners.</p>", unsafe_allow_html=True)
+        st.session_state.current_draw = "Mystery Opponent"
+        st.session_state.current_draw_type = chosen_type
 
-st.markdown("<br>", unsafe_allow_html=True)
+def place_talent(match_idx, slot_idx):
+    st.session_state.card_data[match_idx]["slots"][slot_idx]["filled"] = st.session_state.current_draw
+    st.session_state.current_draw = None
+    st.session_state.current_draw_type = None
 
-def handle_r16_draft(key):
-    if key not in st.session_state.slots and not draft_complete:
-        st.session_state.slots[key] = current_wrestler
+    slots = st.session_state.card_data[match_idx]["slots"]
+    if all(s["filled"] for s in slots) and st.session_state.card_data[match_idx]["score"] == 0.0:
+        st.session_state.card_data[match_idx]["score"] = calc_score(slots)
+
+# --- UI LAYOUT ---
+st.title("AEW PPV GM Booker")
+
+with st.sidebar:
+    st.header("🎮 Your GM Stats")
+    if personal_best:
+        try:
+            st.metric(label="🏆 Personal Best Score", value=f"{float(personal_best):.1f} / 100")
+        except ValueError:
+            st.metric(label="🏆 Personal Best Score", value="No completed cards yet")
+    else:
+        st.metric(label="🏆 Personal Best Score", value="No completed cards yet")
+    st.markdown("*(Your score is saved privately on this device)*")
+
+st.markdown("---")
+
+col1, col2 = st.columns([1, 2])
+with col1:
+    if st.button("🎲 Generate Empty Card", use_container_width=True, type="primary"):
+        generate_skeleton()
         st.rerun()
 
-# --- BRACKET GRID (7 COLUMNS) ---
-c1, c2, c3, c4, c5, c6, c7 = st.columns([1.3, 1.2, 1.2, 1.5, 1.2, 1.2, 1.3])
+if not st.session_state.card_data:
+    st.info("Click 'Generate Empty Card' to begin.")
+else:
+    st.subheader(f"🏟️ {st.session_state.selected_ppv.upper()} ({len(st.session_state.card_data)} Matches)")
 
-def get_label(slot_key, default_name):
-    name = st.session_state.slots.get(slot_key, default_name)
-    score = st.session_state.scores.get(slot_key)
-    if score and name != default_name:
-        return f"{name} ({score})"
-    return name
+    st.markdown("### 🎫 Talent Draft Board")
+    d_col1, d_col2 = st.columns([1, 3])
 
-# 1. LEFT - ROUND OF 16
-with c1:
-    st.markdown('<div class="round-header">ROUND OF 16</div>', unsafe_allow_html=True)
-    for i in range(8):
-        slot_key = f"r16_l_{i}"
-        is_filled = slot_key in st.session_state.slots
-        label = st.session_state.slots.get(slot_key, "Place Here")
-        
-        is_disabled = (not draft_complete and is_filled) or (draft_complete and label == "Place Here")
-        
-        if st.button(label, key=f"btn_{slot_key}", disabled=is_disabled):
-            if not draft_complete:
-                handle_r16_draft(slot_key)
+    with d_col1:
+        disabled_draw = st.session_state.current_draw is not None and st.session_state.current_draw != "CARD COMPLETE!"
+        if st.button("🔄 Draw Talent", use_container_width=True, disabled=disabled_draw):
+            draw_talent()
+            st.rerun()
+
+    with d_col2:
+        if st.session_state.current_draw:
+            if st.session_state.current_draw == "CARD COMPLETE!":
+                st.success("🎉 The card is completely booked! Scroll down for final summary.")
             else:
-                target_qf = f"qf_l_{i//2}"
-                st.session_state.slots[target_qf] = label
-                p_opp = st.session_state.slots.get(f"r16_l_{i^1}", "")
-                st.session_state.scores[target_qf] = calc_match_score(label, p_opp, round_mult=0.95)
-                st.rerun()
-        if i % 2 == 1 and i < 7:
-            st.markdown('<div style="height: 16px;"></div>', unsafe_allow_html=True)
+                st.warning(f"**ON THE CLOCK:** {st.session_state.current_draw}  |  **TYPE:** {st.session_state.current_draw_type}")
+        else:
+            st.write("Click 'Draw Talent' to pull from the roster.")
 
-# 2. LEFT - QUARTERFINALS
-with c2:
-    st.markdown('<div class="round-header">QUARTERFINALS</div>', unsafe_allow_html=True)
-    st.markdown('<div class="qf-spacer"></div>', unsafe_allow_html=True)
-    for i in range(4):
-        qf_key = f"qf_l_{i}"
-        qf_label = get_label(qf_key, "QF Slot")
-        is_empty = ("QF Slot" in qf_label)
-        if st.button(qf_label, key=f"btn_{qf_key}", disabled=is_empty):
-            target_sf = f"sf_l_{i//2}"
-            raw_name = st.session_state.slots.get(qf_key, "")
-            st.session_state.slots[target_sf] = raw_name
-            opp_key = f"qf_l_{i^1}"
-            p_opp = st.session_state.slots.get(opp_key, "")
-            st.session_state.scores[target_sf] = calc_match_score(raw_name, p_opp, round_mult=1.0)
-            st.rerun()
-        if i < 3:
-            st.markdown('<div class="qf-gap"></div>', unsafe_allow_html=True)
+    st.markdown("---")
 
-# 3. LEFT - SEMIFINALS
-with c3:
-    st.markdown('<div class="round-header">SEMIFINALS</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sf-spacer"></div>', unsafe_allow_html=True)
-    for i in range(2):
-        sf_key = f"sf_l_{i}"
-        sf_label = get_label(sf_key, "Semi Final")
-        is_empty = ("Semi Final" in sf_label)
-        if st.button(sf_label, key=f"btn_{sf_key}", disabled=is_empty):
-            raw_name = st.session_state.slots.get(sf_key, "")
-            st.session_state.slots["finalist_1"] = raw_name
-            p_opp = st.session_state.slots.get(f"sf_l_{i^1}", "")
-            st.session_state.scores["finalist_1"] = calc_match_score(raw_name, p_opp, round_mult=1.05)
-            st.rerun()
-        if i == 0:
-            st.markdown('<div class="sf-gap"></div>', unsafe_allow_html=True)
+    all_complete = True
+    for m_idx, m in enumerate(st.session_state.card_data):
+        m_container = st.container(border=True)
+        with m_container:
+            header_col1, header_col2 = st.columns([3, 1])
+            with header_col1:
+                st.markdown(f"#### Match {m_idx + 1}: {m['type']}")
+            with header_col2:
+                if m["score"] > 0.0:
+                    st.markdown(f"**Score:** :orange[{m['score']:.1f} / 100]")
+                else:
+                    st.markdown("**Score:** Pending")
 
-# 4. CENTER - FINALS & CHAMPION
-with c4:
-    st.markdown('<div class="finals-header">FINALS</div>', unsafe_allow_html=True)
-    st.markdown('<div class="finals-spacer"></div>', unsafe_allow_html=True)
-    
-    f1_label = get_label("finalist_1", "Finalist 1")
-    if st.button(f1_label, key="btn_f1", disabled=("Finalist 1" in f1_label)):
-        raw_name = st.session_state.slots.get("finalist_1", "")
-        st.session_state.slots["champion"] = raw_name
-        f2_raw = st.session_state.slots.get("finalist_2", "")
-        st.session_state.scores["champion"] = calc_match_score(raw_name, f2_raw, round_mult=1.1)
-        st.rerun()
+            slot_cols = st.columns(len(m["slots"]))
+            for s_idx, slot in enumerate(m["slots"]):
+                with slot_cols[s_idx]:
+                    if slot["filled"]:
+                        st.success(slot["filled"])
+                    else:
+                        all_complete = False
+                        can_place = (
+                            st.session_state.current_draw
+                            and st.session_state.current_draw_type == slot["type"]
+                            and st.session_state.current_draw != "CARD COMPLETE!"
+                        )
+                        if can_place:
+                            if st.button("Place Here", key=f"place_{m_idx}_{s_idx}", type="primary", use_container_width=True):
+                                place_talent(m_idx, s_idx)
+                                st.rerun()
+                        else:
+                            st.button(f"Empty ({slot['type']})", key=f"empty_{m_idx}_{s_idx}", disabled=True, use_container_width=True)
 
-    st.markdown("<p style='text-align: center; color: #ef4444; font-weight: 900; margin: 6px 0; letter-spacing: 0.15em; font-family: Montserrat;'>VS</p>", unsafe_allow_html=True)
-    
-    f2_label = get_label("finalist_2", "Finalist 2")
-    if st.button(f2_label, key="btn_f2", disabled=("Finalist 2" in f2_label)):
-        raw_name = st.session_state.slots.get("finalist_2", "")
-        st.session_state.slots["champion"] = raw_name
-        f1_raw = st.session_state.slots.get("finalist_1", "")
-        st.session_state.scores["champion"] = calc_match_score(raw_name, f1_raw, round_mult=1.1)
-        st.rerun()
+    st.markdown("---")
+    st.subheader("📋 Final Card Output")
 
-    st.markdown('<div style="height: 35px;"></div>', unsafe_allow_html=True)
-    champ_label = get_label("champion", "???")
-    st.markdown('<div class="champ-container">', unsafe_allow_html=True)
-    st.button(f"🏆 {champ_label}", key="btn_champ", disabled=("???" in champ_label))
-    st.markdown('</div>', unsafe_allow_html=True)
+    if all_complete and st.session_state.card_data:
+        avg_score = sum(m["score"] for m in st.session_state.card_data) / len(st.session_state.card_data)
 
-# 5. RIGHT - SEMIFINALS
-with c5:
-    st.markdown('<div class="round-header">SEMIFINALS</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sf-spacer"></div>', unsafe_allow_html=True)
-    for i in range(2):
-        sf_key = f"sf_r_{i}"
-        sf_label = get_label(sf_key, "Semi Final")
-        is_empty = ("Semi Final" in sf_label)
-        if st.button(sf_label, key=f"btn_{sf_key}", disabled=is_empty):
-            raw_name = st.session_state.slots.get(sf_key, "")
-            st.session_state.slots["finalist_2"] = raw_name
-            p_opp = st.session_state.slots.get(f"sf_r_{i^1}", "")
-            st.session_state.scores["finalist_2"] = calc_match_score(raw_name, p_opp, round_mult=1.05)
-            st.rerun()
-        if i == 0:
-            st.markdown('<div class="sf-gap"></div>', unsafe_allow_html=True)
+        if not personal_best or avg_score > float(personal_best):
+            localS.setItem("aew_ppv_pb", avg_score)
+            st.balloons()
+            st.success(f"🎉 NEW PERSONAL BEST RECORD! You scored {avg_score:.1f} / 100! 🎉")
+            summary = f"OVERALL EVENT SCORE: {avg_score:.1f} / 100 (New Personal Best!)"
+        else:
+            st.info(f"OVERALL EVENT SCORE: {avg_score:.1f} / 100")
+            summary = f"OVERALL EVENT SCORE: {avg_score:.1f} / 100"
+    else:
+        summary = "OVERALL EVENT SCORE: TBD (Incomplete Matches)"
 
-# 6. RIGHT - QUARTERFINALS
-with c6:
-    st.markdown('<div class="round-header">QUARTERFINALS</div>', unsafe_allow_html=True)
-    st.markdown('<div class="qf-spacer"></div>', unsafe_allow_html=True)
-    for i in range(4):
-        qf_key = f"qf_r_{i}"
-        qf_label = get_label(qf_key, "QF Slot")
-        is_empty = ("QF Slot" in qf_label)
-        if st.button(qf_label, key=f"btn_{qf_key}", disabled=is_empty):
-            target_sf = f"sf_r_{i//2}"
-            raw_name = st.session_state.slots.get(qf_key, "")
-            st.session_state.slots[target_sf] = raw_name
-            opp_key = f"qf_r_{i^1}"
-            p_opp = st.session_state.slots.get(opp_key, "")
-            st.session_state.scores[target_sf] = calc_match_score(raw_name, p_opp, round_mult=1.0)
-            st.rerun()
-        if i < 3:
-            st.markdown('<div class="qf-gap"></div>', unsafe_allow_html=True)
+    plain_text = f"=== {st.session_state.selected_ppv.upper()} ===\n{summary}\n\n"
 
-# 7. RIGHT - ROUND OF 16
-with c7:
-    st.markdown('<div class="round-header">ROUND OF 16</div>', unsafe_allow_html=True)
-    for i in range(8):
-        slot_key = f"r16_r_{i}"
-        is_filled = slot_key in st.session_state.slots
-        label = st.session_state.slots.get(slot_key, "Place Here")
-        
-        is_disabled = (not draft_complete and is_filled) or (draft_complete and label == "Place Here")
-        
-        if st.button(label, key=f"btn_{slot_key}", disabled=is_disabled):
-            if not draft_complete:
-                handle_r16_draft(slot_key)
-            else:
-                target_qf = f"qf_r_{i//2}"
-                st.session_state.slots[target_qf] = label
-                p_opp = st.session_state.slots.get(f"r16_r_{i^1}", "")
-                st.session_state.scores[target_qf] = calc_match_score(label, p_opp, round_mult=0.95)
-                st.rerun()
-        if i % 2 == 1 and i < 7:
-            st.markdown('<div style="height: 16px;"></div>', unsafe_allow_html=True)
+    anchor_matches = ["AEW Women's World Championship", "AEW World Championship"]
+    if "DOUBLE OR NOTHING" in st.session_state.selected_ppv.upper():
+        anchor_matches.append("Anarchy in the Arena")
+
+    for i, m in enumerate(st.session_state.card_data):
+        lbl_num = f"MATCH {i+1}"
+        if i == len(st.session_state.card_data) - 1:
+            lbl_num = "🌟 MAIN EVENT 🌟"
+        elif i == len(st.session_state.card_data) - 2 and len(anchor_matches) >= 2:
+            lbl_num = "⚔️ CO-MAIN EVENT ⚔️"
+        elif i == len(st.session_state.card_data) - 3 and len(anchor_matches) == 3:
+            lbl_num = "⚔️ CO-MAIN EVENT ⚔️"
+
+        wrestlers = [s["filled"] if s["filled"] else "TBD" for s in m["slots"]]
+        vs_string = " vs. ".join(wrestlers)
+        score_txt = f"{m['score']:.1f} / 100" if m["score"] > 0 else "Pending"
+
+        plain_text += f"{lbl_num}\n{m['type']}\n{vs_string}\nScore: {score_txt}\n\n"
+        if i < len(st.session_state.card_data) - 1:
+            plain_text += "───────────\n\n"
+
+    st.text_area("Copy your final card here:", plain_text, height=350)
