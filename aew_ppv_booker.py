@@ -28,7 +28,8 @@ MENS_ROSTER = [
     "Lio Rush", "Kyle O'Reilly", "Andrade El Idolo", "Brian Cage", "Lance Archer", "Wheeler Yuta",
     "Trent Beretta", "Action Andretti", "Komander", "Scorpio Sky", "Bandido", "Mike Bailey",
     "Lee Johnson", "Mark Davis", "Josh Alexander", "Jake Doyle", "El Clon", "Ilja Dragunov",
-    "Anthony Bowens", "Dustin Rhodes", "Bryan Danielson", "Kota Ibushi", "Austin Creed", "Kofi"
+    "Anthony Bowens", "Dustin Rhodes", "Bryan Danielson", "Kota Ibushi", "Austin Creed", "Kofi",
+    "Nick Wayne"
 ]
 
 WOMENS_ROSTER = [
@@ -36,7 +37,7 @@ WOMENS_ROSTER = [
     "Kris Statlander", "Deonna Purrazzo", "Mina Shirakawa", "Athena", "Julia Hart", "Willow Nightingale",
     "Maya World", "Anna Jay", "Queen Aminata", "Kamille", "Serena Deeb", "Skye Blue", "Thunder Rosa",
     "Billie Starkz", "Red Velvet", "Harley Cameron", "Megan Bayne", "Zeuxis",
-    "Diamante", "Penelope Ford", "Taya Valkyrie", "Emi Sakura", "Lena Kross", "Alex Windsor",
+    "Diamante", "Penelope Ford", "Emi Sakura", "Lena Kross", "Alex Windsor",
     "Dani Luna", "Hyan", "Leila Grey", "Marina Shafir", "Nyla Rose", "Ruby Soho"
 ]
 
@@ -44,7 +45,7 @@ TAG_ROSTER = [
     "The Young Bucks", "FTR", "The Death Riders", "The Don Callis Family", "The Gunns", "The Hurt Syndicate",
     "Private Party", "The Outrunners", "Top Flight", "The Premier Athletes", "Brodido",
     "La Facción Ingobernable", "Motor City Machine Guns", "Dark Order", "Gates of Agony",
-    "The Demand", "The Cut", "Cope & Christian", "Jurassic Express", "Los Titanes del Aire",
+    "The Demand", "The Cut", "Cope & Christian", "Luchaexpress", "Los Titanes del Aire",
     "RPG Vice", "SkyFlight", "The Swirl", "The New Level", "Shane Taylor Promotions"
 ]
 
@@ -71,42 +72,62 @@ CROSSOVER_TAG = ["TMDK", "Bishamon", "Guerreros Laguneros"]
 CROSSOVER_TRIOS = ["TMDK", "Mistico, Volador Jr. & Atlantis Jr."]
 
 BOOKING_FREQUENCY = {
-    "Jon Moxley": 4, "Roderick Strong": 4, "Konosuke Takeshita": 4, "Daniel Garcia": 4, "Kyle Fletcher": 4,
-    "Bandido": 4, "Mike Bailey": 4, "Claudio Castagnoli": 4, "Kevin Knight": 4, "Mark Briscoe": 4,
-    "Ricochet": 3, "Kyle O'Reilly": 3, "Brody King": 3, "Wheeler Yuta": 3, "Samoa Joe": 3,
-    "Kazuchika Okada": 3, "Hangman Adam Page": 3, "Katsuyori Shibata": 3, "Orange Cassidy": 3,
-    "Andrade El Idolo": 3, "Ace Austin": 3, "David Finlay": 3, "Clark Connors": 3, "Mark Davis": 3,
-    "Swerve Strickland": 2, "Will Ospreay": 2, "The Beast Mortos": 2, "Lance Archer": 2,
-    "Bobby Lashley": 2, "Shelton Benjamin": 2, "Hook": 2, "Hologram": 2, "Rush": 2, "Dralistico": 2,
-    "Josh Alexander": 2, "Jake Doyle": 2, "El Clon": 2, "Ilja Dragunov": 2, "Austin Creed": 2, "Kofi": 2,
-    "Jack Perry": 2,
-    "MJF": 1, "Kenny Omega": 1, "Eddie Kingston": 1, "Darby Allin": 1, "Chris Jericho": 1,
-    "Jay White": 1, "Christian Cage": 1, "Cope": 1, "Juice Robinson": 1, "Komander": 1, "Lio Rush": 1,
-    "Brian Cage": 1, "Sammy Guevara": 1, "Trent Beretta": 1, "Action Andretti": 1, "Scorpio Sky": 1,
-    "Buddy Matthews": 1, "Wardlow": 1, "Lee Johnson": 1, "Anthony Bowens": 1, "Dustin Rhodes": 1,
-    "Bryan Danielson": 1, "Kota Ibushi": 1,
-    "Megan Bayne": 4, "Toni Storm": 3, "Mercedes Moné": 3, "Willow Nightingale": 3, "Harley Cameron": 3,
-    "Julia Hart": 3, "Kris Statlander": 3, "Alex Windsor": 3,
-    "Skye Blue": 2, "Thekla": 2, "Mina Shirakawa": 2, "Jamie Hayter": 2, "Athena": 2, "Queen Aminata": 2,
-    "Lena Kross": 2, "Marina Shafir": 2,
-    "Hikaru Shida": 1, "Deonna Purrazzo": 1, "Thunder Rosa": 1, "Kamille": 1, "Zeuxis": 1,
-    "Serena Deeb": 1, "Billie Starkz": 1, "Red Velvet": 1, "Anna Jay": 1, "Maya World": 1,
-    "Taya Valkyrie": 1, "Penelope Ford": 1, "Diamante": 1, "Emi Sakura": 1, "Britt Baker": 1,
-    "Dani Luna": 1, "Hyan": 1, "Leila Grey": 1, "Nyla Rose": 1, "Ruby Soho": 1,
-    "FTR": 3, "The Young Bucks": 3, "The Death Riders": 4, "The Don Callis Family": 4,
-    "The Conglomeration": 4, "The Hurt Syndicate": 2, "Bang Bang Gang": 2, "Motor City Machine Guns": 1,
-    "The Outrunners": 2, "Private Party": 1, "La Facción Ingobernable": 2,
-    "Top Flight": 2, "The Gunns": 2, "Undisputed Kingdom": 4,
-    "The Demand": 3, "The Cut": 3, "Brodido": 3, "Cope & Christian": 2, "Jurassic Express": 2,
-    "Los Titanes del Aire": 2, "RPG Vice": 2, "The Swirl": 2, "The New Level": 2,
-    "Shane Taylor Promotions": 2, "Gates of Agony": 2, "Dark Order": 1, "SkyFlight": 1,
-    "The Premier Athletes": 1, "The Elite": 3, "The Rascalz": 3, "Bullet Club War Dogs": 3,
-    "The Opps": 3, "Top Flight & Action Andretti": 2, "The Infantry": 2,
-    "Timeless Love Bombs": 3, "Sisters of Sin": 2, "The Brawling Birds": 3,
-    "Divine Dominion": 3, "Wrathlander": 3, "M.I.T.": 2, "Hyan & Maya World": 2, "Triangle of Madness": 3,
-    "Zack Sabre Jr.": 3, "Shingo Takagi": 3, "Mistico": 3, "Hechicero": 3, "Hiromu Takahashi": 2,
-    "Yota Tsuji": 2, "El Desperado": 2, "Tomohiro Ishii": 2, "Gabe Kidd": 2, "Volador Jr.": 2,
-    "Atlantis Jr.": 2, "Mascara Dorada": 2, "Hiroshi Tanahashi": 1, "Titan": 1,
+    # Men's Singles
+    "Jon Moxley": 5, "Kyle Fletcher": 5, "Konosuke Takeshita": 5, "Swerve Strickland": 5,
+    "MJF": 5, "Hangman Adam Page": 5, "Kazuchika Okada": 5,
+    "Claudio Castagnoli": 4, "Bandido": 4, "Mike Bailey": 4, "Kevin Knight": 4,
+    "Mark Briscoe": 4, "Ricochet": 4, "Brody King": 4, "Orange Cassidy": 4,
+    "Samoa Joe": 4, "Bobby Lashley": 4, "Shelton Benjamin": 4, "David Finlay": 4,
+    "Ace Austin": 4, "Clark Connors": 4, "Nick Wayne": 4,
+    "Daniel Garcia": 3, "Wheeler Yuta": 3, "Mark Davis": 3, "Josh Alexander": 3,
+    "Jake Doyle": 3, "El Clon": 3, "Ilja Dragunov": 3, "Andrade El Idolo": 3,
+    "Jay White": 3, "Juice Robinson": 3, "Jack Perry": 3, "The Beast Mortos": 3,
+    "Lance Archer": 3, "Hook": 3, "Hologram": 3, "Rush": 3, "Buddy Matthews": 3,
+    "Will Ospreay": 2, "Kenny Omega": 2, "Kota Ibushi": 2, "Cope": 2,
+    "Christian Cage": 2, "Eddie Kingston": 2, "Darby Allin": 2, "Katsuyori Shibata": 2,
+    "Roderick Strong": 2, "Dralistico": 2, "Wardlow": 2, "Lio Rush": 2,
+    "Kyle O'Reilly": 2, "Brian Cage": 2, "Sammy Guevara": 2, "Trent Beretta": 2,
+    "Action Andretti": 2, "Komander": 2, "Scorpio Sky": 2, "Lee Johnson": 2,
+    "Anthony Bowens": 2, "Dustin Rhodes": 2, "Austin Creed": 2, "Kofi": 2,
+    "Chris Jericho": 1, "Bryan Danielson": 1,
+
+    # Women's Singles
+    "Mercedes Moné": 5, "Toni Storm": 5, "Kris Statlander": 5, "Willow Nightingale": 5,
+    "Jamie Hayter": 4, "Harley Cameron": 4, "Julia Hart": 4, "Skye Blue": 4,
+    "Thekla": 4, "Alex Windsor": 4, "Megan Bayne": 4,
+    "Mina Shirakawa": 3, "Athena": 3, "Queen Aminata": 3, "Lena Kross": 3, "Marina Shafir": 3,
+    "Anna Jay": 2, "Billie Starkz": 2, "Dani Luna": 2, "Hyan": 2, "Leila Grey": 2,
+    "Maya World": 2, "Red Velvet": 2, "Deonna Purrazzo": 2, "Serena Deeb": 2,
+    "Kamille": 2, "Zeuxis": 2, "Diamante": 2, "Penelope Ford": 2, "Emi Sakura": 2,
+    "Nyla Rose": 2, "Ruby Soho": 2,
+    "Britt Baker": 1, "Hikaru Shida": 1, "Thunder Rosa": 1,
+
+    # Men's Tag Teams
+    "The Death Riders": 5, "The Don Callis Family": 5, "FTR": 5, "The Young Bucks": 5,
+    "The Hurt Syndicate": 4, "Motor City Machine Guns": 4, "Brodido": 4, "The Cut": 4,
+    "The Demand": 3, "Top Flight": 3, "The Gunns": 3, "The Outrunners": 3,
+    "La Facción Ingobernable": 3, "Gates of Agony": 3, "Luchaexpress": 3,
+    "Los Titanes del Aire": 3, "RPG Vice": 3, "Shane Taylor Promotions": 3,
+    "Cope & Christian": 2, "The Swirl": 2, "The New Level": 2,
+    "The Premier Athletes": 2, "Dark Order": 2,
+    "Private Party": 1, "SkyFlight": 1,
+
+    # Women's Tag Teams
+    "Wrathlander": 4, "The Brawling Birds": 4, "Timeless Love Bombs": 4,
+    "Divine Dominion": 3, "Sisters of Sin": 3, "M.I.T.": 3, "Hyan & Maya World": 3,
+
+    # Trios
+    "The Death Riders": 5, "The Don Callis Family": 5, "The Hurt Syndicate": 4,
+    "The Opps": 4, "The Cut": 4, "Triangle of Madness": 4, "The Elite": 3,
+    "The Conglomeration": 3, "The Rascalz": 3, "Bullet Club War Dogs": 3,
+    "The Demand": 3, "Top Flight & Action Andretti": 3, "La Facción Ingobernable": 2,
+    "Bang Bang Gang": 2, "Undisputed Kingdom": 2, "Dark Order": 2, "The Infantry": 2,
+
+    # Crossovers
+    "Zack Sabre Jr.": 3, "Shingo Takagi": 3, "Mistico": 3, "Hechicero": 3,
+    "Hiromu Takahashi": 2, "Yota Tsuji": 2, "El Desperado": 2, "Tomohiro Ishii": 2,
+    "Gabe Kidd": 2, "Volador Jr.": 2, "Atlantis Jr.": 2, "Mascara Dorada": 2,
+    "Hiroshi Tanahashi": 1, "Titan": 1,
     "Mayu Iwatani": 3, "Starlight Kid": 3, "AZM": 2, "Momo Watanabe": 2, "Persephone": 2,
     "TMDK": 3, "Bishamon": 2, "Guerreros Laguneros": 2, "Mistico, Volador Jr. & Atlantis Jr.": 2
 }
@@ -123,17 +144,18 @@ STAR_POWER_DB = {
     "Volador Jr.": 84, "Kyle Fletcher": 84, "Mark Briscoe": 83, "David Finlay": 83, "Jack Perry": 82,
     "Buddy Matthews": 82, "Rush": 82, "Atlantis Jr.": 82, "Mascara Dorada": 82, "Mike Bailey": 82,
     "Josh Alexander": 82, "Kevin Knight": 83, "Shelton Benjamin": 81, "Brody King": 81, "Hook": 81,
-    "Ace Austin": 81, "Kofi": 81, "Roderick Strong": 80, "Juice Robinson": 80, "Wardlow": 80,
-    "Kyle O'Reilly": 80, "Titan": 80, "Dralistico": 80, "Clark Connors": 80, "Mark Davis": 80,
-    "Dustin Rhodes": 80, "Austin Creed": 80, "Sammy Guevara": 79, "Brian Cage": 79, "El Clon": 79,
-    "Daniel Garcia": 78, "Wheeler Yuta": 78, "Lio Rush": 78, "Jake Doyle": 78, "Anthony Bowens": 78,
-    "The Beast Mortos": 77, "Lance Archer": 77, "Trent Beretta": 76, "Hologram": 76, "Scorpio Sky": 75,
-    "Lee Johnson": 75, "Komander": 74, "Action Andretti": 71,
+    "Ace Austin": 81, "Kofi": 81, "Nick Wayne": 81, "Roderick Strong": 80, "Juice Robinson": 80,
+    "Wardlow": 80, "Kyle O'Reilly": 80, "Titan": 80, "Dralistico": 80, "Clark Connors": 80,
+    "Mark Davis": 80, "Dustin Rhodes": 80, "Austin Creed": 80, "Sammy Guevara": 79,
+    "Brian Cage": 79, "El Clon": 79, "Daniel Garcia": 78, "Wheeler Yuta": 78, "Lio Rush": 78,
+    "Jake Doyle": 78, "Anthony Bowens": 78, "The Beast Mortos": 77, "Lance Archer": 77,
+    "Trent Beretta": 76, "Hologram": 76, "Scorpio Sky": 75, "Lee Johnson": 75, "Komander": 74,
+    "Action Andretti": 71,
     "Mercedes Moné": 96, "Toni Storm": 94, "Mayu Iwatani": 93, "Jamie Hayter": 92, "Britt Baker": 91,
     "Athena": 89, "Hikaru Shida": 88, "Willow Nightingale": 88, "Mina Shirakawa": 86, "Starlight Kid": 86,
     "Kris Statlander": 86, "Thunder Rosa": 85, "AZM": 85, "Julia Hart": 84, "Momo Watanabe": 84,
     "Deonna Purrazzo": 83, "Serena Deeb": 82, "Kamille": 80, "Persephone": 80, "Skye Blue": 79,
-    "Megan Bayne": 81, "Queen Aminata": 80, "Taya Valkyrie": 77, "Billie Starkz": 76, "Thekla": 76,
+    "Megan Bayne": 81, "Queen Aminata": 80, "Billie Starkz": 76, "Thekla": 76,
     "Anna Jay": 75, "Zeuxis": 75, "Red Velvet": 74, "Emi Sakura": 74, "Maya World": 73, "Alex Windsor": 78,
     "Harley Cameron": 76, "Penelope Ford": 72, "Lena Kross": 75, "Diamante": 71,
     "Dani Luna": 74, "Hyan": 72, "Leila Grey": 73, "Marina Shafir": 77, "Nyla Rose": 76, "Ruby Soho": 78,
@@ -145,7 +167,7 @@ STAR_POWER_DB = {
     "Top Flight & Action Andretti": 79, "The Outrunners": 79, "Private Party": 78, "SkyFlight": 78,
     "The Cut": 85, "Brodido": 86, "Cope & Christian": 90, "Triangle of Madness": 84, "The Demand": 84,
     "Divine Dominion": 78, "Dark Order": 75, "The Premier Athletes": 74, "The Infantry": 75,
-    "M.I.T.": 82, "Hyan & Maya World": 73, "Jurassic Express": 83, "Los Titanes del Aire": 78,
+    "M.I.T.": 82, "Hyan & Maya World": 73, "Luchaexpress": 83, "Los Titanes del Aire": 78,
     "RPG Vice": 80, "The Swirl": 76, "The New Level": 80, "Shane Taylor Promotions": 77, "Gates of Agony": 76,
     "Wrathlander": 85
 }
